@@ -1,5 +1,6 @@
 """Draft an event brief and turn the edited version into a PDF. No AI is used here."""
 
+import re
 from dataclasses import dataclass
 from io import BytesIO
 from xml.sax.saxutils import escape
@@ -10,6 +11,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from core import data
+from core.answers import numbers_in, unsupported_numbers
 from core.formatting import day
 from core.open_items import list_open_items
 from core.readiness import reason
@@ -71,6 +73,21 @@ def problems_with(brief: Brief) -> list[str]:
     return problems
 
 
+def numbers_to_check(event: dict, brief: Brief) -> list[str]:
+    """Numbers the person typed that are not in the event data, in the order they appear."""
+    original = draft(event)
+    rows = [*event["checks"], *data.for_event("schedule", event["event_id"]),
+            *data.for_event("risks", event["event_id"])]
+    known = " ".join(
+        [original.summary, original.next_steps, f"{event['passed']} {event['days_left']}"]
+        + [day(v) if hasattr(v, "year") else str(v) for row in rows for v in row.values()]
+    )
+    typed = f"{brief.summary} {brief.next_steps}"
+    new = unsupported_numbers(typed, known)
+    return [w for w in dict.fromkeys(re.findall(r"\d+(?:[,:.]\d+)*", typed))
+            if numbers_in(w) & new]
+
+
 def _paragraphs(text: str) -> list[Paragraph]:
     return [
         Paragraph(escape(line.strip()), BODY)
@@ -110,7 +127,7 @@ def _footer(canvas, document) -> None:
 
 def make_pdf(event: dict, brief: Brief) -> bytes:
     """Use the person's words, and take the facts from the event data."""
-    context = f"{day(event['event_date'])}, {event['venue']}, {event['city']}"
+    context = f"{day(event['event_date'])}, {event['venue']}, {event['city']}, {event['guests']} guests"
     author = f"Prepared by {_for_pdf(brief.prepared_by.strip())} on {day(DEMO_DATE)}"
     story = [
         Paragraph(PROGRAMME, MUTED),

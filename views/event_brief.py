@@ -1,7 +1,7 @@
 import streamlit as st
 
 from core import ui
-from core.brief import Brief, draft, make_pdf, problems_with
+from core.brief import Brief, draft, make_pdf, numbers_to_check, problems_with
 from core.formatting import day
 from core.readiness import all_events
 
@@ -38,10 +38,18 @@ with st.form(f"brief_{chosen}"):
             st.error(" ".join(problems), icon=":material/error:")
         else:
             with st.spinner("Creating the PDF..."):
-                st.session_state["brief_pdf"] = (chosen, make_pdf(event, brief))
+                st.session_state["brief_pdf"] = (
+                    chosen, make_pdf(event, brief), numbers_to_check(event, brief)
+                )
 
-made_for, pdf = st.session_state.get("brief_pdf", (None, None))
+made_for, pdf, to_check = st.session_state.get("brief_pdf", (None, None, []))
 if made_for == chosen:
+    if to_check:
+        st.warning(
+            f"Not in the event data: {', '.join(to_check)}. Check this before you share the "
+            "brief.",
+            icon=":material/warning:",
+        )
     st.success("Your PDF is ready.", icon=":material/check_circle:")
     st.download_button(
         "Download PDF", pdf, file_name=f"{event['name'].lower().replace(' ', '-')}-brief.pdf",

@@ -5,7 +5,7 @@ from io import BytesIO
 import pytest
 from pypdf import PdfReader
 
-from core.brief import Brief, draft, make_pdf, problems_with
+from core.brief import Brief, draft, make_pdf, numbers_to_check, problems_with
 from core.readiness import all_events
 
 EVENTS = {e["event_id"]: e for e in all_events()}
@@ -40,6 +40,19 @@ def test_pdf_shows_edits_exactly_as_typed():
     text = text_of(make_pdf(EVENTS["BLR"], brief))
     assert "Budget < INR 5,35,000 & <b>agreed</b>" in text
     assert "Call A&B" in text and "Prepared by R & D" in text
+
+
+def test_a_changed_number_is_noticed():
+    event = EVENTS["BLR"]
+    first = draft(event)
+    changed = Brief(first.summary.replace("240", "700"), first.next_steps, "Lokesh")
+    assert numbers_to_check(event, changed) == ["700"]
+    assert "Bengaluru, 240 guests" in text_of(make_pdf(event, changed))
+
+
+@pytest.mark.parametrize("event_id", list(EVENTS))
+def test_the_first_draft_never_gets_a_warning(event_id):
+    assert numbers_to_check(EVENTS[event_id], draft(EVENTS[event_id])) == []
 
 
 def test_missing_or_unsupported_text_is_explained():

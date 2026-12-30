@@ -22,7 +22,7 @@ All people, companies, events, prices and documents are fictional. The app treat
 - **Answers are checked before they are shown.** Python confirms that the sources are real and that every number appears in them. If not, the AI answer is hidden and the facts are shown instead.
 - **The assistant can only read.** It has 5 read-only tools, so it cannot approve a vendor or change data.
 - **A person makes the decision.** Approving a vendor needs a name and a reason.
-- **People edit the brief, not the facts.** The event brief starts as a draft that a person edits, then downloads as a PDF. The checks, schedule and risks come straight from the data.
+- **People edit the brief, not the facts.** The event brief starts as a draft that a person edits, then downloads as a PDF. The guest count, checks, schedule and risks come straight from the data, and the app warns about any typed number that isn't in it.
 - **It works without AI.** With no API key, every page still opens and document search still shows the matching passages.
 
 ![Assistant page: a short answer with its check result, tool and source](screenshots/assistant.png)
@@ -74,6 +74,7 @@ GEMINI_API_KEY = "your-key"
 
 - Document search matches words and common alternatives, so an unusual wording can miss a passage.
 - The answer checks cover numbers and sources, not every word of an answer.
+- The brief warns about unfamiliar numbers, but it can't tell if the wording is wrong.
 - Quotations cover one event and 3 vendors.
 - Decisions last only for the current browser session.
 - Each visitor gets up to 20 AI answers, to protect the free quota.

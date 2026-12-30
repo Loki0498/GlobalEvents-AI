@@ -97,7 +97,7 @@ Each answer shows the tool used, its sources and a check result. The check confi
 
 ## Event brief
 
-Python writes the first draft. A person can edit the summary and next steps, and must add their name. The checks, schedule and risks in the PDF come from the data and can't be edited. No AI is used.
+Python writes the first draft. A person can edit the summary and next steps, and must add their name. The guest count, checks, schedule and risks in the PDF come from the data and can't be edited. The app warns about any typed number that is not in the event data. No AI is used.
 
 ## Folders
 

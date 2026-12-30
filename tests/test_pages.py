@@ -158,6 +158,10 @@ def test_brief_needs_a_name_then_makes_a_pdf():
     app.text_input[0].input("Lokesh")
     app.button[0].click().run()
     assert "Your PDF is ready" in app.success[0].value
+    assert not app.warning
+    app.text_area[0].input("The summit is for 700 guests.")
+    app.button[0].click().run()
+    assert "Not in the event data: 700" in app.warning[0].value
     app.selectbox[0].select("HYD").run()
     assert not app.success  # A PDF for one event is never offered for another.
 
