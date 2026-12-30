@@ -25,6 +25,8 @@ ui.page_header(
     event["status"],
 )
 
+st.page_link("views/event_brief.py", label="Create a brief", query_params={"event": chosen})
+
 ui.section("Failed checks")
 if not by_result[FAILED]:
     ui.empty_state("No checks have failed.")

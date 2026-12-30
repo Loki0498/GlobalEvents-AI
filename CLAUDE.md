@@ -95,6 +95,10 @@ Each answer shows the tool used, its sources and a check result. The check confi
 
 `python scripts/evaluate.py` asks the real assistant 10 fixed questions. A question passes only if the tool, the facts and the source are all right. The script saves every result, including failures, in `evaluation/results.json` and copies the score to the README. Never edit a score by hand.
 
+## Event brief
+
+Python writes the first draft. A person can edit the summary and next steps, and must add their name. The checks, schedule and risks in the PDF come from the data and can't be edited. No AI is used.
+
 ## Folders
 
 ```text

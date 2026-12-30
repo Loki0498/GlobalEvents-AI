@@ -30,6 +30,7 @@ def words(app):
      ("quotations", "Vendor B is the best match at ₹5,35,000"),
      ("documents", "Ask a question, see the source"),
      ("assistant", "Ask about readiness, vendors or open work"),
+     ("event_brief", "Brief for Leadership Summit"),
      ("open_items", "2 items are overdue")],
 )
 def test_every_page_opens(name, title):
@@ -148,6 +149,17 @@ def test_assistant_examples_work_without_a_key():
     next(b for b in app.button if "overdue" in b.label).click().run()
     assert app.title[0].value == "2 items are overdue"
     assert "Vikram Rao" in words(app)
+
+
+def test_brief_needs_a_name_then_makes_a_pdf():
+    app = open_page("event_brief")
+    app.button[0].click().run()
+    assert "Enter your name" in app.error[0].value
+    app.text_input[0].input("Lokesh")
+    app.button[0].click().run()
+    assert "Your PDF is ready" in app.success[0].value
+    app.selectbox[0].select("HYD").run()
+    assert not app.success  # A PDF for one event is never offered for another.
 
 
 def test_open_items_can_be_filtered_by_owner():

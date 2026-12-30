@@ -20,6 +20,7 @@ page = st.navigation(
         st.Page("views/documents.py", title="Documents"),
         st.Page("views/assistant.py", title="Assistant"),
         st.Page("views/open_items.py", title="Open items"),
+        st.Page("views/event_brief.py", title="Event brief"),
     ]}
 )
 

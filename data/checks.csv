@@ -1,6 +1,6 @@
 event_id,check_name,done,due_date,owner,next_step
 BLR,Venue contract,yes,2026-12-04,Asha Menon,Signed copy is on file
-BLR,AV vendor,no,2027-01-08,Vikram Rao,Choose a vendor on the Quotations page and sign the contract
+BLR,AV vendor,no,2027-01-08,Vikram Rao,Choose an AV vendor and sign the contract
 BLR,Catering,yes,2026-12-18,Neha Pillai,Menu is confirmed
 BLR,Safety plan,no,2027-01-09,Imran Sheikh,Add the backup power section and get the plan signed
 BLR,Permits,yes,2027-01-05,Imran Sheikh,Event permit is on file
