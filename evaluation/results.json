@@ -8,7 +8,7 @@
       "question": "How is the Mumbai event looking?",
       "passed": true,
       "problems": [],
-      "answer": "The Partner Forum in Mumbai on 12 Feb 2027 is at risk with 32 days left. 2 checks passed, 0 failed and 6 still to do, out of 8.",
+      "answer": "The Partner Forum in Mumbai on 12 Feb 2027 is at risk with 32 days left. The reason is that 1 check, Permits, is due within 7 days.",
       "tool": "get_event_readiness",
       "tries": 1
     },
@@ -16,7 +16,7 @@
       "question": "Who owns the safety plan for the Hyderabad event?",
       "passed": true,
       "problems": [],
-      "answer": "Imran Sheikh owns the safety plan for the Hyderabad event.",
+      "answer": "Imran Sheikh owns the safety plan.",
       "tool": "get_event_readiness",
       "tries": 1
     },
@@ -48,7 +48,7 @@
       "question": "What does Neha Pillai still have to do?",
       "passed": true,
       "problems": [],
-      "answer": "Neha Pillai has 6 open items. These are: Confirm 4 more registration staff (Leadership Summit) due 15 Jan 2027, Print name badges (Leadership Summit) due 18 Jan 2027, Collect dietary needs from guests (Partner Forum) due 27 Jan 2027, Confirm the shift plan (Partner Forum) due 29 Jan 2027, Choose the menu (Founders Evening) due 12 Feb 2027, and Confirm the shift plan (Founders Evening) due 19 Feb 2027.",
+      "answer": "Neha Pillai has 6 open items. They are: Confirm 4 more registration staff (Leadership Summit) due 15 Jan 2027, Print name badges (Leadership Summit) due 18 Jan 2027, Collect dietary needs from guests (Partner Forum) due 27 Jan 2027, Confirm the shift plan (Partner Forum) due 29 Jan 2027, Choose the menu (Founders Evening) due 12 Feb 2027, and Confirm the shift plan (Founders Evening) due 19 Feb 2027.",
       "tool": "list_open_items",
       "tries": 1
     },
@@ -56,7 +56,7 @@
       "question": "How much is refunded if we cancel?",
       "passed": true,
       "problems": [],
-      "answer": "If the event is cancelled more than 30 days before the date, the venue refunds 80% of the hire fee. Between 15 and 30 days before, it refunds 50%. Less than 15 days before, there is no refund.",
+      "answer": "If cancelled more than 30 days before the date, the venue refunds 80% of the hire fee. Between 15 and 30 days before, it refunds 50%. Less than 15 days before, there is no refund.",
       "tool": "search_documents",
       "tries": 1
     },
