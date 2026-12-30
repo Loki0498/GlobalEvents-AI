@@ -135,3 +135,9 @@ def test_document_questions_show_the_passage(script):
     reply = ask("How large can an advance payment be?")
     assert reply.result == ANSWERED
     assert [p.section for p in reply.tool.passages] == ["Advance payment"]
+
+
+def test_open_items_name_the_city_so_city_questions_can_be_answered():
+    facts = run_tool("list_open_items", "Partner Forum", "any", "When is the Mumbai permit due?").facts
+    permit = next(f for f in facts if "permit" in f)
+    assert "Mumbai" in permit and "14 Jan 2027" in permit

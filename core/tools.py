@@ -120,9 +120,11 @@ def list_open_items(event: str = ANY, owner: str = ANY, **_) -> ToolResult:
         title = f"{count(overdue, 'item')} {'is' if overdue == 1 else 'are'} overdue{scope}"
     else:
         title = f"Nothing is overdue{scope}"
+    cities = {e["name"]: e["city"] for e in data.load("events")}
     facts = [f"{count(len(items), 'open item')}{scope}. {overdue} overdue."]
     facts += [
-        f"{i['next_step']} ({i['event']}). Owner: {i['owner']}. Due {day(i['due_date'])}"
+        f"{i['next_step']} ({i['event']}, {cities[i['event']]}). Owner: {i['owner']}. "
+        f"Due {day(i['due_date'])}"
         f"{', overdue' if i['overdue'] else ''}."
         for i in items
     ]
@@ -136,7 +138,8 @@ TOOLS = {
     ),
     "get_event_readiness": (
         get_event_readiness,
-        "How one named event is doing: its status, 8 checks, owners and next steps.",
+        "How one named event is doing: its status, and the owner, due date and next step "
+        "of each of its 8 checks, such as permits.",
     ),
     "compare_quotations": (
         compare_quotations, "The 3 AV vendors: prices, scores, eligibility and reasons."
@@ -147,7 +150,8 @@ TOOLS = {
         "such as refunds, approvals, parking, evacuation and catering.",
     ),
     "list_open_items": (
-        list_open_items, "Unfinished and overdue work, for one owner, one event or everyone."
+        list_open_items, "Lists of unfinished or overdue work, for one owner, one event "
+        "or everyone. Not for one named check of one event."
     ),
 }
 

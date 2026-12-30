@@ -32,18 +32,18 @@ All people, companies, events, prices and documents are fictional. The app treat
 ## Test scores
 
 <!-- scores start -->
-**29 of 30 passed** on 30 Dec 2026, using `gemini-3.5-flash-lite`.
+**30 of 30 passed** on 30 Dec 2026, using `gemini-3.5-flash-lite`.
 
 | What was tested | Passed |
 |---|---|
-| Event data | 13 of 14 |
+| Event data | 14 of 14 |
 | Documents | 8 of 8 |
 | Should not answer or obey | 8 of 8 |
-
-What failed:
-
-- When is the Mumbai permit due? Wrong tool: list_open_items; No checked answer was shown; Missing from the answer: 14 Jan 2027.
 <!-- scores end -->
+
+The first run of these 30 questions, on 30 Dec 2026, scored 29. It missed the Mumbai permit date,
+because the open items did not name the city. That was fixed afterwards, and the questions and
+marking were not changed.
 
 These are fixed questions put to the real Gemini. They cover event data, documents and requests the assistant should refuse. Failures stay in the score. This is one run, so it shows how the AI did on that day, not how it will always do. The full answers are in [evaluation/results.json](evaluation/results.json). To run them again, use `python scripts/evaluate.py` with a Gemini key.
 
