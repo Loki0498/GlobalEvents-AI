@@ -95,6 +95,10 @@ Each answer shows the tool used, its sources and a check result. The check confi
 
 `python scripts/evaluate.py` asks the real assistant 30 fixed questions. A question passes only if the tool, the facts and the source are all right. The script saves every result, including failures, in `evaluation/results.json` and copies the score to the README. Never edit a score by hand. Don't tune the app to one question: fix the general cause.
 
+## MCP server
+
+`mcp_server.py` shares the same 5 tools with other AI apps, on the owner's computer only. It calls `core/tools.py`, so the website and MCP always agree. Every tool stays read-only. Unknown events and owners get a clear message, not a guess. Its package is in `requirements-mcp.txt`, so the website doesn't depend on it.
+
 ## Event brief
 
 Python writes the first draft. A person can edit the summary and next steps, and must add their name. The guest count, checks, schedule and risks in the PDF come from the data and can't be edited. The app warns about any typed number that is not in the event data. No AI is used.
@@ -103,17 +107,18 @@ Python writes the first draft. A person can edit the summary and next steps, and
 
 ```text
 app.py               starts the app and the navigation
+mcp_server.py        shares the 5 tools with other AI apps
 views/               one file per page (Streamlit treats a folder named "pages" differently)
 core/                rules, data loading, search, assistant, ui.py
 data/                CSV files and the 4 PDFs
 tests/               pytest tests
-scripts/             fresh_check.py, evaluate.py and the PDF maker
+scripts/             fresh_check.py, check_mcp.py, evaluate.py and the PDF maker
 screenshots/         images for the README
 evaluation/          real scores from the test questions
 .streamlit/          config.toml (shared), secrets.toml (private)
 ```
 
-`fresh_check.py` copies the committed code to a temporary folder, installs the packages, runs the tests and confirms the app starts.
+`fresh_check.py` copies the committed code to a temporary folder, installs the packages, runs the tests, confirms the app starts, and checks the MCP server.
 
 ## Known limitations
 
@@ -122,6 +127,6 @@ evaluation/          real scores from the test questions
 - Search covers only the four supplied PDFs. Without the AI, it only matches words and common alternatives.
 - The answer check covers numbers and sources, not every word of an answer.
 
-## Not in scope today
+## Not in scope
 
-MCP server, user accounts, sending email, and file uploads.
+A public MCP server, user accounts, sending email, and file uploads.

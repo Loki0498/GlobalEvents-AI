@@ -81,6 +81,14 @@ def main() -> None:
         print("\nStarting the app...", flush=True)
         if not app_starts(python, copy):
             sys.exit("\nFRESH CHECK FAILED at: Starting the app")
+        # Last, so the checks above prove the website works without the MCP package.
+        run(
+            "Installing the MCP package",
+            [python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+             "-r", "requirements-mcp.txt"],
+            copy,
+        )
+        run("Checking the MCP server", [python, "-m", "pytest", "-q", "tests/test_mcp.py"], copy)
     print("\nFRESH CHECK PASSED")
 
 

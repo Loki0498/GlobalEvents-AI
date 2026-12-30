@@ -69,6 +69,17 @@ To turn on AI answers, create `.streamlit/secrets.toml` with this line. Git igno
 GEMINI_API_KEY = "your-key"
 ```
 
+## Use it from another AI app (MCP)
+
+MCP is a standard way for AI apps to use tools. [mcp_server.py](mcp_server.py) shares the same 5 read-only tools, so an AI app gets the same statuses and scores as the website. It runs on your own computer and needs no Gemini key.
+
+```powershell
+python -m pip install -r requirements-mcp.txt
+python scripts/check_mcp.py
+```
+
+The check starts the server and uses all 5 tools. The other AI app writes its own answers, so this project's number and source checks don't cover them.
+
 ## Limitations
 
 - Without the AI, document search only matches words and common alternatives, so an unusual wording can miss a passage.
