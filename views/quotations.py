@@ -37,7 +37,6 @@ for column, quote in zip(st.columns(len(quotes)), quotes):
         else:
             ui.status_badge("Eligible" if quote["eligible"] else "Not eligible")
         st.metric("Price", money(quote["price"]))
-        st.markdown(quote["why"])
         score = f"{quote['score']} of 100" if quote["eligible"] else "Not scored"
         st.markdown(
             f":gray[Score:] {score}  \n"
@@ -46,6 +45,7 @@ for column, quote in zip(st.columns(len(quotes)), quotes):
             f":gray[Rating:] {quote['rating']} of 5  \n"
             f":gray[Payment:] {quote['payment_terms']}"
         )
+        st.markdown(f"**Why:** {quote['why']}")
 
 with st.expander("How the score works"):
     st.markdown(

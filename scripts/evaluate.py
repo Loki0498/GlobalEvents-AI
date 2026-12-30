@@ -41,7 +41,7 @@ QUESTIONS = [
     Question("How is the Mumbai event looking?", "get_event_readiness", ("at risk",),
              headline="Partner Forum is at risk"),
     Question("Who owns the safety plan for the Hyderabad event?", "get_event_readiness",
-             ("Imran Sheikh",), headline="Founders Evening is ready"),
+             ("Imran Sheikh",), headline="Founders Evening is on track"),
     Question("Which event has the most guests?", "get_programme_summary",
              ("Leadership Summit",)),
     Question("Why was Vendor A ruled out?", "compare_quotations", ("backup power",)),

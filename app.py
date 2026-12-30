@@ -13,14 +13,14 @@ st.set_page_config(page_title="GlobalEvents Ops AI", layout="wide")
 ui.apply_style()
 
 page = st.navigation(
-    [
+    {"GlobalEvents Ops AI": [
         st.Page("views/home.py", title="Home", default=True),
         st.Page("views/event_readiness.py", title="Event readiness"),
         st.Page("views/quotations.py", title="Quotations"),
         st.Page("views/documents.py", title="Documents"),
         st.Page("views/assistant.py", title="Assistant"),
         st.Page("views/open_items.py", title="Open items"),
-    ]
+    ]}
 )
 
 with st.sidebar:

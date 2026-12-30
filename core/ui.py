@@ -5,7 +5,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from core.readiness import AT_RISK, NOT_READY, READY
+from core.readiness import AT_RISK, NOT_READY, ON_TRACK, READY
 
 STYLE = Path(__file__).resolve().parent.parent / "assets" / "style.css"
 
@@ -14,6 +14,7 @@ LONGEST_QUESTION = 200
 # Every status has a word, an icon and a colour. Colour is never used alone.
 STATUS_LOOK = {
     READY: ("green", ":material/check_circle:"),
+    ON_TRACK: ("green", ":material/trending_up:"),
     AT_RISK: ("orange", ":material/warning:"),
     NOT_READY: ("red", ":material/cancel:"),
     "Best match": ("green", ":material/check_circle:"),
@@ -38,10 +39,13 @@ def status_badge(status: str) -> None:
 
 def page_header(context: str, answer: str, summary: str, status: str | None = None) -> None:
     """The answer comes first: small context line, big sentence, short summary."""
-    st.markdown(f":gray[{context}]")
+    if context or status:
+        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+            if status:
+                status_badge(status)
+            if context:
+                st.markdown(f":gray[{context}]", width="content")
     st.title(answer, anchor=False)
-    if status:
-        status_badge(status)
     st.markdown(summary)
 
 

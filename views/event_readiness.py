@@ -2,7 +2,7 @@ import streamlit as st
 
 from core import data, ui
 from core.formatting import count, day
-from core.readiness import DUE, FAILED, PASSED, all_events
+from core.readiness import DUE, FAILED, PASSED, all_events, reason
 
 events = {e["event_id"]: e for e in all_events()}
 
@@ -20,7 +20,7 @@ by_result = {
 ui.page_header(
     f"{day(event['event_date'])} · {event['venue']}, {event['city']} · {event['guests']} guests",
     f"{event['name']} is {event['status'].lower()}",
-    f"{event['passed']} of {len(event['checks'])} checks have passed, with "
+    f"{reason(event)} {event['passed']} of {len(event['checks'])} checks have passed, with "
     f"{count(event['days_left'], 'day')} left. Event lead: {event['event_lead']}.",
     event["status"],
 )
@@ -37,6 +37,8 @@ for position, check in enumerate(by_result[FAILED]):
         f"{check['next_step']}.",
         f"{check['owner']} · was due {day(check['due_date'])}",
     )
+    if check["check_name"] == "AV vendor" and chosen == "BLR":
+        st.page_link("views/quotations.py", label="Compare quotations")
 
 ui.section("Still to do")
 if by_result[DUE]:

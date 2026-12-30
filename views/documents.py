@@ -49,7 +49,7 @@ else:
         title = f"Found in the {found_in[0]}"
     else:
         title = f"Found in {count(len(found_in), 'document')}"
-    ui.page_header(ui.plain(question), title, ui.plain(answer.text))
+    ui.page_header("", title, ui.plain(answer.text))
     if answer.result == ANSWERED:
         st.markdown(":gray[Written by AI from the passages below. Numbers checked.]")
     if answer.passages:

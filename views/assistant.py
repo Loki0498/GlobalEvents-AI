@@ -37,7 +37,7 @@ else:
         title = "The assistant can't answer right now"
     else:
         title = "The assistant can't do that"
-    ui.page_header(ui.plain(question), title, ui.plain(reply.text))
+    ui.page_header("", title, ui.plain(reply.text))
 
     if reply.tool:
         with st.container(horizontal=True, vertical_alignment="center"):

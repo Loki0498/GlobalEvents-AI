@@ -7,7 +7,7 @@ from core.documents import Passage, search
 from core.formatting import count, day, money
 from core.open_items import list_open_items as all_open_items
 from core.quotations import compare
-from core.readiness import DUE, DUE_SOON, FAILED, PASSED, all_events, headline
+from core.readiness import DUE, FAILED, PASSED, all_events, headline, reason
 from core.settings import DEMO_DATE
 
 ANY = "any"
@@ -39,24 +39,6 @@ def get_programme_summary(**_) -> ToolResult:
     )
 
 
-def _reason(event: dict) -> str:
-    """Say why the event has its status, using the rules in CLAUDE.md."""
-    critical = [c["check_name"] for c in event["checks"]
-                if c["result"] == FAILED and c["critical"]]
-    failed = [c["check_name"] for c in event["checks"] if c["result"] == FAILED]
-    soon = [c["check_name"] for c in event["checks"]
-            if c["result"] == DUE and c["due_date"] <= DEMO_DATE + DUE_SOON]
-    if critical:
-        verb = "has" if len(critical) == 1 else "have"
-        return f"Reason: {count(len(critical), 'critical check')} {verb} failed: " \
-               f"{', '.join(critical)}."
-    if failed:
-        return f"Reason: these checks have failed: {', '.join(failed)}."
-    if soon:
-        return f"Reason: these checks are due within 7 days: {', '.join(soon)}."
-    return "Reason: no check has failed and none is due within 7 days."
-
-
 def get_event_readiness(event: str = ANY, **_) -> ToolResult:
     chosen = next((e for e in all_events() if e["name"] == event), None)
     if chosen is None:
@@ -67,7 +49,7 @@ def get_event_readiness(event: str = ANY, **_) -> ToolResult:
         f"{chosen['status']}. {chosen['days_left']} days left.",
         f"{chosen['passed']} checks passed, {chosen['failed']} failed and {due} still to do, "
         f"out of {len(chosen['checks'])}.",
-        _reason(chosen),
+        f"Reason: {reason(chosen)}",
     ]
     for c in chosen["checks"]:
         kind = "critical" if c["critical"] else "not critical"

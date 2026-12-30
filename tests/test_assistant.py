@@ -102,8 +102,8 @@ def test_questions_about_two_events_keep_the_summary(script):
 @pytest.mark.parametrize(
     "event, reason",
     [("Leadership Summit", "2 critical checks have failed: AV vendor, Safety plan"),
-     ("Partner Forum", "due within 7 days: Permits"),
-     ("Founders Evening", "no check has failed")],
+     ("Partner Forum", "1 check is due within 7 days: Permits"),
+     ("Founders Evening", "No check has failed")],
 )
 def test_python_gives_the_reason_for_each_status(event, reason):
     assert any(reason in fact for fact in run_tool("get_event_readiness", event, "any", "").facts)

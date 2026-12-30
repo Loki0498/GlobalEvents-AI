@@ -29,7 +29,7 @@ The app treats today as **11 Jan 2027** and shows this on screen, so the stories
 |---|---|---|---|---|
 | Leadership Summit | Bengaluru | 22 Jan 2027 | 240 | Not ready |
 | Partner Forum | Mumbai | 12 Feb 2027 | 120 | At risk |
-| Founders Evening | Hyderabad | 5 Mar 2027 | 80 | Ready |
+| Founders Evening | Hyderabad | 5 Mar 2027 | 80 | On track |
 
 ## Readiness rules
 
@@ -41,7 +41,8 @@ The first matching rule decides the event status:
 
 1. **Not ready**: any critical check has Failed. Critical checks are venue contract, AV vendor, safety plan and permits.
 2. **At risk**: any other check has Failed, or any check is Due within 7 days.
-3. **Ready**: neither rule applies.
+3. **Ready**: every check has Passed.
+4. **On track**: work is still open, but nothing has failed and nothing is due within 7 days.
 
 ## Quotation rules
 
@@ -103,6 +104,7 @@ core/                rules, data loading, search, assistant, ui.py
 data/                CSV files and the 4 PDFs
 tests/               pytest tests
 scripts/             fresh_check.py, evaluate.py and the PDF maker
+screenshots/         images for the README
 evaluation/          real scores from the 10 test questions
 .streamlit/          config.toml (shared), secrets.toml (private)
 ```

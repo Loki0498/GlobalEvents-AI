@@ -10,7 +10,7 @@ from core.formatting import count, day, money
 from core.open_items import list_open_items
 from core.quotations import compare, decision_problems
 from core.readiness import (
-    ALL_CHECKS, AT_RISK, CRITICAL_CHECKS, DUE, FAILED, NOT_READY, PASSED, READY,
+    ALL_CHECKS, AT_RISK, CRITICAL_CHECKS, DUE, FAILED, NOT_READY, ON_TRACK, PASSED, READY,
     all_events, assess, check_result, headline,
 )
 
@@ -66,7 +66,7 @@ def test_due_soon_ends_after_7_days():
     soon = make_checks(Permits=TODAY + timedelta(days=7))
     later = make_checks(Permits=TODAY + timedelta(days=8))
     assert assess(EVENT, soon, TODAY)["status"] == AT_RISK
-    assert assess(EVENT, later, TODAY)["status"] == READY
+    assert assess(EVENT, later, TODAY)["status"] == ON_TRACK
 
 
 def test_missing_check_is_never_called_ready():
@@ -76,7 +76,7 @@ def test_missing_check_is_never_called_ready():
 
 def test_demo_events_match_claude_md():
     assert {e["city"]: e["status"] for e in all_events()} == {
-        "Bengaluru": NOT_READY, "Mumbai": AT_RISK, "Hyderabad": READY,
+        "Bengaluru": NOT_READY, "Mumbai": AT_RISK, "Hyderabad": ON_TRACK,
     }
     summit = all_events()[0]
     failed = {c["check_name"] for c in summit["checks"] if c["result"] == FAILED}
@@ -90,6 +90,12 @@ def test_headline_leads_with_the_worst_status():
     assert headline([ready, risky]) == ("B is at risk", AT_RISK)
     assert headline([risky, risky]) == ("2 events are at risk", AT_RISK)
     assert headline([ready]) == ("All events are ready", READY)
+    assert headline([ready, {"name": "C", "status": ON_TRACK}])[0] == "All events are on track"
+
+
+def test_ready_means_every_check_has_passed():
+    for event in all_events():
+        assert (event["status"] == READY) == (event["passed"] == len(event["checks"]))
 
 
 def test_demo_quotations_match_claude_md():

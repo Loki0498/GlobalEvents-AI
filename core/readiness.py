@@ -4,10 +4,11 @@ from datetime import date, timedelta
 
 from core import data
 from core.data import DataProblem
+from core.formatting import count
 from core.settings import DEMO_DATE
 
 PASSED, DUE, FAILED = "Passed", "Due", "Failed"
-READY, AT_RISK, NOT_READY = "Ready", "At risk", "Not ready"
+READY, ON_TRACK, AT_RISK, NOT_READY = "Ready", "On track", "At risk", "Not ready"
 
 CRITICAL_CHECKS = {"Venue contract", "AV vendor", "Safety plan", "Permits"}
 ALL_CHECKS = CRITICAL_CHECKS | {"Catering", "Budget", "Staffing", "Guest list"}
@@ -26,7 +27,32 @@ def event_status(checks: list[dict], today: date = DEMO_DATE) -> str:
         return NOT_READY
     failed = any(c["result"] == FAILED for c in checks)
     due_soon = any(c["result"] == DUE and c["due_date"] <= today + DUE_SOON for c in checks)
-    return AT_RISK if failed or due_soon else READY
+    if failed or due_soon:
+        return AT_RISK
+    return READY if all(c["result"] == PASSED for c in checks) else ON_TRACK
+
+
+def reason(event: dict, today: date = DEMO_DATE) -> str:
+    """One sentence that explains the status, using the same rules."""
+    checks = event["checks"]
+    critical = [c["check_name"] for c in checks if c["result"] == FAILED and c["critical"]]
+    failed = [c["check_name"] for c in checks if c["result"] == FAILED]
+    soon = [
+        c["check_name"] for c in checks
+        if c["result"] == DUE and c["due_date"] <= today + DUE_SOON
+    ]
+    if critical:
+        verb = "has" if len(critical) == 1 else "have"
+        return f"{count(len(critical), 'critical check')} {verb} failed: {', '.join(critical)}."
+    if failed:
+        verb = "has" if len(failed) == 1 else "have"
+        return f"{count(len(failed), 'check')} {verb} failed: {', '.join(failed)}."
+    if soon:
+        verb = "is" if len(soon) == 1 else "are"
+        return f"{count(len(soon), 'check')} {verb} due within 7 days: {', '.join(soon)}."
+    if event["status"] == READY:
+        return "All checks have passed."
+    return "No check has failed and none is due within 7 days."
 
 
 def assess(event: dict, check_rows: list[dict], today: date = DEMO_DATE) -> dict:
@@ -72,4 +98,6 @@ def headline(events: list[dict]) -> tuple[str, str]:
             return f"{names[0]} is {status.lower()}", status
         if names:
             return f"{len(names)} events are {status.lower()}", status
-    return "All events are ready", READY
+    if all(e["status"] == READY for e in events):
+        return "All events are ready", READY
+    return "All events are on track", ON_TRACK

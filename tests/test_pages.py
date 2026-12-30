@@ -66,7 +66,7 @@ def test_readiness_changes_with_the_event():
     app = open_page("event_readiness")
     assert "5 of 8 checks have passed" in words(app)
     app.selectbox[0].select("HYD").run()
-    assert app.title[0].value == "Founders Evening is ready"
+    assert app.title[0].value == "Founders Evening is on track"
     assert "No checks have failed" in words(app)
 
 
