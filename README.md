@@ -18,6 +18,23 @@ All people, companies, events, prices and documents are fictional. The app treat
 
 ![Quotations page: three vendors compared, with Vendor B marked as the best match](screenshots/quotations.png)
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    user["You ask a question on the website"] --> pick["Gemini picks a tool"]
+    pick --> tools["Python runs 1 of 5 read-only tools"]
+    data[("Event data and 4 PDFs")] --> tools
+    tools --> explain["Gemini explains the result"]
+    explain --> check{"Python checks the<br/>numbers and sources"}
+    check -- "Pass" --> answer["Answer shown with its source"]
+    check -- "Fail" --> facts["AI answer hidden, facts shown"]
+    other["Another AI app"] --> mcp["MCP server"]
+    mcp --> tools
+```
+
+The tools hold the rules, so the website and other AI apps get the same statuses and scores. Another AI app writes its own answer, without the check shown here.
+
 ## What makes it trustworthy
 
 - **Python decides, AI explains.** Fixed rules work out every status, score and heading. Gemini only writes the short explanation.
