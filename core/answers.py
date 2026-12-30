@@ -7,13 +7,17 @@ from core import ai
 from core.documents import Passage, search
 
 ANSWERED = "answered"          # A checked answer with sources
-NOT_FOUND = "not found"        # The documents don't cover it
+NOT_FOUND = "not found"        # No passage matches the question
+UNCLEAR = "unclear"            # Passages match, but the AI saw no answer in them
 PASSAGES_ONLY = "passages"     # Passages found, but no written answer
 
 INSTRUCTIONS = """You answer questions for an events team using only the numbered passages.
 Rules:
 - Use only facts written in the passages. Never use outside knowledge and never guess.
-- If the passages do not answer the question, set found to false and leave the answer empty.
+- If the answer depends on something, such as a date or an amount, give every case from the
+  passage. That counts as an answer. Do not ask for more details.
+- Set found to false, with an empty answer, only when no passage has information that answers
+  the question.
 - Answer in 1 to 3 short, plain sentences. Copy numbers, dates and amounts exactly.
 - Do not calculate new numbers.
 - In sources, list the numbers of only the passages you used.
@@ -22,11 +26,11 @@ Rules:
 SCHEMA = {
     "type": "object",
     "properties": {
-        "found": {"type": "boolean"},
         "answer": {"type": "string"},
         "sources": {"type": "array", "items": {"type": "integer"}},
+        "found": {"type": "boolean"},
     },
-    "required": ["found", "answer", "sources"],
+    "required": ["answer", "sources", "found"],
 }
 
 
@@ -76,8 +80,8 @@ def answer_question(question: str, use_ai: bool = True) -> Answer:
 
     if reply.get("found") is False:
         return Answer(
-            NOT_FOUND,
-            "The documents don't answer this question. These are the closest passages.",
+            UNCLEAR,
+            "The AI didn't find a clear answer. Check these passages yourself.",
             passages,
         )
     text = str(reply.get("answer") or "").strip()

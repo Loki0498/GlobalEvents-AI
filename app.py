@@ -18,6 +18,7 @@ page = st.navigation(
         st.Page("views/event_readiness.py", title="Event readiness"),
         st.Page("views/quotations.py", title="Quotations"),
         st.Page("views/documents.py", title="Documents"),
+        st.Page("views/assistant.py", title="Assistant"),
         st.Page("views/open_items.py", title="Open items"),
     ]
 )

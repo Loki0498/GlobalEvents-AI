@@ -8,7 +8,7 @@ import pytest
 
 from core import ai
 from core.answers import (
-    ANSWERED, NOT_FOUND, PASSAGES_ONLY, answer_question, unsupported_numbers,
+    ANSWERED, NOT_FOUND, PASSAGES_ONLY, UNCLEAR, answer_question, unsupported_numbers,
 )
 from core.data import DataProblem
 from core.documents import TITLES, read_passages, search
@@ -103,9 +103,10 @@ def test_unsupported_answers_are_not_shown(fake_gemini, reply):
     assert "not shown" in answer.text and answer.passages
 
 
-def test_gemini_can_say_it_is_not_there(fake_gemini):
+def test_when_gemini_sees_no_answer_the_app_does_not_claim_there_is_none(fake_gemini):
     fake_gemini.reply = {"found": False, "answer": "", "sources": []}
-    assert answer_question(POWER).result == NOT_FOUND
+    answer = answer_question(POWER)
+    assert answer.result == UNCLEAR and answer.passages
 
 
 def test_gemini_failure_still_shows_the_passages(fake_gemini):

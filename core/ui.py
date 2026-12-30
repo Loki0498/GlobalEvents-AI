@@ -9,6 +9,8 @@ from core.readiness import AT_RISK, NOT_READY, READY
 
 STYLE = Path(__file__).resolve().parent.parent / "assets" / "style.css"
 
+LONGEST_QUESTION = 200
+
 # Every status has a word, an icon and a colour. Colour is never used alone.
 STATUS_LOOK = {
     READY: ("green", ":material/check_circle:"),
@@ -17,6 +19,8 @@ STATUS_LOOK = {
     "Best match": ("green", ":material/check_circle:"),
     "Eligible": ("gray", ":material/check:"),
     "Not eligible": ("red", ":material/cancel:"),
+    "Check passed": ("green", ":material/check_circle:"),
+    "AI answer not shown": ("orange", ":material/warning:"),
     "High": ("red", ":material/priority_high:"),
     "Medium": ("orange", ":material/warning:"),
     "Low": ("gray", ":material/info:"),
@@ -81,3 +85,27 @@ def source_card(title: str, page: int, heading: str, passage: str) -> None:
     """Where an answer comes from: the document, page and exact passage."""
     with st.container(border=True):
         st.markdown(f"**{title}, page {page}**  \n:gray[{heading}]  \n{plain(passage)}")
+
+
+def question_box(name: str, label: str, button: str) -> str:
+    """A question form. The question is kept in the page link, so it can be shared."""
+    box = f"{name}_box"
+    if box not in st.session_state:
+        st.session_state[box] = st.query_params.get("q", "")[:LONGEST_QUESTION]
+    with st.form(name, border=False):
+        st.text_input(label, key=box, max_chars=LONGEST_QUESTION)
+        if st.form_submit_button(button, type="primary"):
+            st.query_params["q"] = st.session_state[box].strip()
+    return st.query_params.get("q", "").strip()[:LONGEST_QUESTION]
+
+
+def example_questions(name: str, examples: list[str]) -> None:
+    """Questions to click. Clicking one fills the box and asks it."""
+
+    def choose(question: str) -> None:
+        st.session_state[f"{name}_box"] = question
+        st.query_params["q"] = question
+
+    section("Try a question")
+    for example in examples:
+        st.button(example, on_click=choose, args=(example,), type="tertiary")

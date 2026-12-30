@@ -86,6 +86,8 @@ All are read-only:
 4. `search_documents`: matching passages with file and page
 5. `list_open_items`: open work, owners and due dates
 
+The AI chooses a tool and Python checks the choice, then runs it. Python also writes the headline, so the main answer is right even if the AI is wrong. The 4 example questions work with no API key.
+
 Each answer shows the tool used, its sources and a check result. The check confirms that every number in the answer appears in the tool's result.
 
 ## Folders

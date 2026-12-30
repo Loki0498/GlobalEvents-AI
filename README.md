@@ -11,8 +11,7 @@ All people, companies, events and prices are fictional. The app treats 11 Jan 20
 - **Quotations:** three vendors compared by fixed rules, then a decision made by a person
 - **Open items:** unfinished work with owners and due dates
 - **Documents:** answers from 4 fictional PDFs, with the file, page and passage
-
-The AI assistant is not built yet.
+- **Assistant:** answers questions with 5 read-only tools, and shows the tool, source and check
 
 ## Run it on Windows
 
@@ -36,7 +35,8 @@ GEMINI_API_KEY = "your-key"
 ## Limitations
 
 - Document search matches words and common alternatives, so an unusual wording can miss a passage.
-- The answer check covers numbers and sources, not every word of an answer.
+- The answer checks cover numbers and sources, not every word of an answer.
+- Each visitor gets up to 20 AI answers, to protect the free quota.
 - Decisions last only for the current browser session.
 - There is no login and no real data.
 

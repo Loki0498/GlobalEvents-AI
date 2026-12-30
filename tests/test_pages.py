@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from core import data
+from core import ai, data
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
@@ -29,6 +29,7 @@ def words(app):
     [(None, "Leadership Summit is not ready"), ("event_readiness", "Leadership Summit is not ready"),
      ("quotations", "Vendor B is the best match at ₹5,35,000"),
      ("documents", "Ask a question, see the source"),
+     ("assistant", "Ask about readiness, vendors or open work"),
      ("open_items", "2 items are overdue")],
 )
 def test_every_page_opens(name, title):
@@ -122,6 +123,31 @@ def test_ai_answers_are_limited_for_each_visitor(fake_gemini):
     ask(app, "What is the hire fee?")
     assert fake_gemini.prompts == []
     assert "Venue agreement, page 1" in words(app)
+
+
+def test_assistant_shows_the_answer_tool_and_check(fake_gemini):
+    fake_gemini.reply = {"answer": "Vendor A has no backup power."}
+    app = ask(open_page("assistant"), "Why not choose the cheapest AV vendor?")
+    text = words(app)
+    assert app.title[0].value == "Vendor B is the best match at ₹5,35,000"
+    assert "Vendor A has no backup power" in text and "Every number matches" in text
+    assert "Tool used:] Quotations" in text
+
+
+def test_assistant_shows_no_check_badge_when_nothing_is_found(monkeypatch):
+    replies = [{"tool": "search_documents", "event": "any", "owner": "any"}]
+    monkeypatch.setattr(ai, "api_key", lambda: "not-a-real-key")
+    monkeypatch.setattr(ai, "ask_json", lambda *args: replies.pop(0))
+    app = ask(open_page("assistant"), "What is the wifi password?")
+    assert app.title[0].value == "Not found in the documents"
+    assert "Check passed" not in words(app)
+
+
+def test_assistant_examples_work_without_a_key():
+    app = open_page("assistant")
+    next(b for b in app.button if "overdue" in b.label).click().run()
+    assert app.title[0].value == "2 items are overdue"
+    assert "Vikram Rao" in words(app)
 
 
 def test_open_items_can_be_filtered_by_owner():
