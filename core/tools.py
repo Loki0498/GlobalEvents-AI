@@ -47,6 +47,8 @@ def get_event_readiness(event: str = ANY, **_) -> ToolResult:
     facts = [
         f"{chosen['name']} in {chosen['city']} on {day(chosen['event_date'])}: "
         f"{chosen['status']}. {chosen['days_left']} days left.",
+        f"Venue: {chosen['venue']}. Guests: {chosen['guests']}. "
+        f"Event lead: {chosen['event_lead']}.",
         f"{chosen['passed']} checks passed, {chosen['failed']} failed and {due} still to do, "
         f"out of {len(chosen['checks'])}.",
         f"Reason: {reason(chosen)}",

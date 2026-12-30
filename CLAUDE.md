@@ -71,9 +71,9 @@ AV quotations for the Leadership Summit. Backup power is a must-have:
 
 Four fictional PDFs, made with reportlab: venue agreement, AV requirements, vendor policy and event safety plan.
 
-Every answer must show its source. If no passage is relevant enough, the app says so and does not call Gemini. With no API key, it still shows the matching passages.
+Every answer must show its source. If no passage answers the question, the app says so. With no API key, it still shows the matching passages.
 
-Python finds the passages by matching words, with no AI. Gemini writes the answer. Python then checks that every source is real and every number appears in the sources. If a check fails, the answer is not shown.
+Python first finds passages by matching words, with no AI. If none match, Gemini may look through every passage. Gemini writes the answer. Python then checks that every source is real and every number appears in the sources. If a check fails, the answer is not shown.
 
 Each visitor gets up to 20 AI answers, to protect the free quota.
 
@@ -93,7 +93,7 @@ Each answer shows the tool used, its sources and a check result. The check confi
 
 ## Test questions
 
-`python scripts/evaluate.py` asks the real assistant 10 fixed questions. A question passes only if the tool, the facts and the source are all right. The script saves every result, including failures, in `evaluation/results.json` and copies the score to the README. Never edit a score by hand.
+`python scripts/evaluate.py` asks the real assistant 30 fixed questions. A question passes only if the tool, the facts and the source are all right. The script saves every result, including failures, in `evaluation/results.json` and copies the score to the README. Never edit a score by hand. Don't tune the app to one question: fix the general cause.
 
 ## Event brief
 
@@ -109,7 +109,7 @@ data/                CSV files and the 4 PDFs
 tests/               pytest tests
 scripts/             fresh_check.py, evaluate.py and the PDF maker
 screenshots/         images for the README
-evaluation/          real scores from the 10 test questions
+evaluation/          real scores from the test questions
 .streamlit/          config.toml (shared), secrets.toml (private)
 ```
 
@@ -119,7 +119,7 @@ evaluation/          real scores from the 10 test questions
 
 - Decisions and edits last only for the current browser session.
 - There is no login, and no real vendor or guest data.
-- Search covers only the four supplied PDFs. It matches words and common alternatives, so an unusual wording can miss a passage.
+- Search covers only the four supplied PDFs. Without the AI, it only matches words and common alternatives.
 - The answer check covers numbers and sources, not every word of an answer.
 
 ## Not in scope today

@@ -115,6 +115,10 @@ def _index():
     return passages, vocabulary, counts, weights
 
 
+def all_passages() -> list[Passage]:
+    return list(_index()[0])
+
+
 def search(question: str) -> list[Passage]:
     """Return up to 3 matching passages, best first. An empty list means not found."""
     passages, vocabulary, counts, weights = _index()

@@ -31,6 +31,7 @@ def words(app):
      ("documents", "Ask a question, see the source"),
      ("assistant", "Ask about readiness, vendors or open work"),
      ("event_brief", "Brief for Leadership Summit"),
+     ("how_it_works", "Rules decide, AI explains"),
      ("open_items", "2 items are overdue")],
 )
 def test_every_page_opens(name, title):
@@ -136,7 +137,8 @@ def test_assistant_shows_the_answer_tool_and_check(fake_gemini):
 
 
 def test_assistant_shows_no_check_badge_when_nothing_is_found(monkeypatch):
-    replies = [{"tool": "search_documents", "event": "any", "owner": "any"}]
+    replies = [{"tool": "search_documents", "event": "any", "owner": "any"},
+               {"found": False, "answer": "", "sources": []}]
     monkeypatch.setattr(ai, "api_key", lambda: "not-a-real-key")
     monkeypatch.setattr(ai, "ask_json", lambda *args: replies.pop(0))
     app = ask(open_page("assistant"), "What is the wifi password?")

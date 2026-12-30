@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 
 from core import ai
-from core.documents import Passage, search
+from core.documents import Passage, all_passages, search
 
 ANSWERED = "answered"          # A checked answer with sources
 NOT_FOUND = "not found"        # No passage matches the question
@@ -54,15 +54,20 @@ def unsupported_numbers(text: str, evidence: str) -> set[str]:
 
 
 def answer_question(question: str, use_ai: bool = True) -> Answer:
-    passages = search(question)
-    if not passages:
-        return Answer(NOT_FOUND, "Nothing in the 4 documents matches this question.", [])
-    if not use_ai or not ai.api_key():
+    use_ai = use_ai and bool(ai.api_key())
+    matches = search(question)
+    not_found = Answer(NOT_FOUND, "Nothing in the 4 documents answers this question.", [])
+    if not matches and (not use_ai or not question.strip()):
+        return not_found
+    if not use_ai:
         return Answer(
             PASSAGES_ONLY, "These passages match your question. AI answers are switched off.",
-            passages,
+            matches,
         )
 
+    # The word search can miss unusual wording. Then the AI may look through every passage,
+    # but its answer still has to name a source and pass the same checks.
+    passages = matches or all_passages()
     numbered = "\n\n".join(
         f"[{i}] {p.title}, page {p.page}, {p.section}: {p.text}"
         for i, p in enumerate(passages, start=1)
@@ -72,6 +77,10 @@ def answer_question(question: str, use_ai: bool = True) -> Answer:
             INSTRUCTIONS, f"Passages:\n{numbered}\n\nQuestion:\n{question}", SCHEMA
         )
     except ai.AIUnavailable:
+        if not matches:
+            return Answer(
+                UNCLEAR, "No passage has these words, and the AI isn't answering right now.", []
+            )
         return Answer(
             PASSAGES_ONLY,
             "The AI can't write an answer right now, but these passages match your question.",
@@ -79,6 +88,8 @@ def answer_question(question: str, use_ai: bool = True) -> Answer:
         )
 
     if reply.get("found") is False:
+        if not matches:
+            return not_found
         return Answer(
             UNCLEAR,
             "The AI didn't find a clear answer. Check these passages yourself.",
@@ -91,6 +102,8 @@ def answer_question(question: str, use_ai: bool = True) -> Answer:
     evidence = " ".join(f"{p.title} {p.page} {p.section} {p.text}" for p in used)
     real_sources = used and all(s in range(1, len(passages) + 1) for s in sources)
     if not text or not real_sources or unsupported_numbers(text, evidence):
+        if not matches:
+            return not_found
         return Answer(
             PASSAGES_ONLY,
             "The AI's answer did not match its sources, so it is not shown. These passages "

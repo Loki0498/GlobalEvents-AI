@@ -49,7 +49,7 @@ for position, (event, check) in enumerate(failed):
     if check["check_name"] == "AV vendor" and event["event_id"] == "BLR":
         st.page_link("views/quotations.py", label="Compare quotations")
 
-ui.section("See how it works")
+ui.section("Try these questions")
 st.page_link("views/event_readiness.py", label="Can the Bengaluru summit go ahead?")
 st.page_link("views/quotations.py", label="Why not choose the cheapest quotation?")
 st.page_link(
@@ -57,3 +57,4 @@ st.page_link(
     label="What do our documents say about backup power?",
     query_params={"q": "What do our documents say about backup power?"},
 )
+st.page_link("views/how_it_works.py", label="Can I trust the answers?")

@@ -65,8 +65,42 @@ def test_search_finds_nothing_when_the_documents_do_not_cover_it(question):
     assert search(question) == []
 
 
-def test_gemini_is_not_called_when_nothing_matches(fake_gemini):
-    assert answer_question("What is the wifi password?").result == NOT_FOUND
+def test_ai_reads_every_passage_when_the_words_do_not_match(fake_gemini):
+    question = "What's the biggest advance we can pay?"
+    assert search(question) == []
+    sections = [p.section for p in read_passages()]
+    fake_gemini.reply = {
+        "found": True, "answer": "Up to 40% of the price.",
+        "sources": [sections.index("Advance payment") + 1],
+    }
+    answer = answer_question(question)
+    assert answer.result == ANSWERED
+    assert [p.section for p in answer.passages] == ["Advance payment"]
+    assert all(section in fake_gemini.prompts[0] for section in sections)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"found": False, "answer": "", "sources": []},
+        {"found": True, "answer": "The password is 12345.", "sources": [1]},
+        {"found": True, "answer": "Ask at the desk.", "sources": []},
+    ],
+)
+def test_wifi_password_is_never_answered(fake_gemini, reply):
+    fake_gemini.reply = reply
+    answer = answer_question("What is the wifi password?")
+    assert answer.result == NOT_FOUND and not answer.passages
+
+
+def test_ai_failure_is_not_reported_as_not_found(fake_gemini):
+    fake_gemini.reply = ai.AIUnavailable("down")
+    answer = answer_question("What is the wifi password?")
+    assert answer.result == UNCLEAR and "right now" in answer.text
+
+
+def test_an_empty_question_never_calls_gemini(fake_gemini):
+    assert answer_question(" ").result == NOT_FOUND
     assert fake_gemini.prompts == []
 
 

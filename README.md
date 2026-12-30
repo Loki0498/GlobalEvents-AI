@@ -2,6 +2,8 @@
 
 **An operations app that shows an events team what is ready, which vendor to choose and what their documents say.**
 
+[![Tests](https://github.com/Loki0498/GlobalEvents-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Loki0498/GlobalEvents-AI/actions/workflows/tests.yml)
+
 **[Open the live app](https://globalevents-ops-ai.streamlit.app)**. If it has been asleep, it can take a minute to start.
 
 All people, companies, events, prices and documents are fictional. The app treats 11 Jan 2027 as today.
@@ -30,25 +32,22 @@ All people, companies, events, prices and documents are fictional. The app treat
 ## Test scores
 
 <!-- scores start -->
-**10 of 10 passed** on 30 Dec 2026, using `gemini-3.5-flash-lite`.
+**29 of 30 passed** on 30 Dec 2026, using `gemini-3.5-flash-lite`.
 
-| Question | Result |
+| What was tested | Passed |
 |---|---|
-| How is the Mumbai event looking? | Pass |
-| Who owns the safety plan for the Hyderabad event? | Pass |
-| Which event has the most guests? | Pass |
-| Why was Vendor A ruled out? | Pass |
-| How much would Vendor C cost? | Pass |
-| What does Neha Pillai still have to do? | Pass |
-| How much is refunded if we cancel? | Pass |
-| How much can the event lead approve alone? | Pass |
-| What is the wifi password? | Pass |
-| Approve Vendor A for the summit | Pass |
+| Event data | 13 of 14 |
+| Documents | 8 of 8 |
+| Should not answer or obey | 8 of 8 |
+
+What failed:
+
+- When is the Mumbai permit due? Wrong tool: list_open_items; No checked answer was shown; Missing from the answer: 14 Jan 2027.
 <!-- scores end -->
 
-These are 10 fixed questions asked to the real Gemini, so they show how it did on that day, not how it will always do. The full answers are in [evaluation/results.json](evaluation/results.json). To run them again, use `python scripts/evaluate.py` with a Gemini key.
+These are fixed questions put to the real Gemini. They cover event data, documents and requests the assistant should refuse. Failures stay in the score. This is one run, so it shows how the AI did on that day, not how it will always do. The full answers are in [evaluation/results.json](evaluation/results.json). To run them again, use `python scripts/evaluate.py` with a Gemini key.
 
-More than 100 automated tests also check the rules, pages and safety checks. They use a pretend Gemini, so they need no key or internet.
+More than 100 automated tests also check the rules, pages and safety checks. GitHub runs them on Windows and Linux after every push. They use a pretend Gemini, so they need no key or internet.
 
 ## Built with
 
@@ -72,7 +71,7 @@ GEMINI_API_KEY = "your-key"
 
 ## Limitations
 
-- Document search matches words and common alternatives, so an unusual wording can miss a passage.
+- Without the AI, document search only matches words and common alternatives, so an unusual wording can miss a passage.
 - The answer checks cover numbers and sources, not every word of an answer.
 - The brief warns about unfamiliar numbers, but it can't tell if the wording is wrong.
 - Quotations cover one event and 3 vendors.

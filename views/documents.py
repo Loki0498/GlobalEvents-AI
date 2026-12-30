@@ -21,7 +21,7 @@ def get_answer(question: str) -> Answer:
         use_ai = ai_allowed()
         with st.spinner("Reading the documents..."):
             answer = answer_question(question, use_ai=use_ai)
-        if use_ai and answer.passages:
+        if use_ai:
             count_ai_answer()
         if answer.result not in (ANSWERED, NOT_FOUND):
             return answer  # Not saved, so searching again tries the AI again.
