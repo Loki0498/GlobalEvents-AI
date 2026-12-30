@@ -1,0 +1,31 @@
+"""Start the app: set up navigation, then run the chosen page safely."""
+
+import logging
+
+import streamlit as st
+
+from core.data import DataProblem
+from core.formatting import day
+from core.settings import DEMO_DATE
+
+st.set_page_config(page_title="GlobalEvents Ops AI", layout="wide")
+
+page = st.navigation(
+    [
+        st.Page("pages/home.py", title="Home", default=True),
+        st.Page("pages/event_readiness.py", title="Event readiness"),
+        st.Page("pages/quotations.py", title="Quotations"),
+        st.Page("pages/open_items.py", title="Open items"),
+    ]
+)
+
+st.sidebar.caption(f"Demo date: {day(DEMO_DATE)}")
+st.sidebar.caption("All people, companies, events and prices are fictional.")
+
+try:
+    page.run()
+except DataProblem as problem:
+    st.error(f"This page can't load its data. {problem}")
+except Exception:
+    logging.exception("A page failed")
+    st.error("Something went wrong on this page. Refresh the browser to try again.")

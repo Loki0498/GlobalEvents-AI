@@ -1,0 +1,4 @@
+event_id,vendor,price,backup_power,ready_date,rating,payment_terms
+BLR,Vendor A,490000,no,2027-01-19,4.5,50% in advance
+BLR,Vendor B,535000,yes,2027-01-19,4.4,30% in advance
+BLR,Vendor C,610000,yes,2027-01-19,4.7,40% in advance

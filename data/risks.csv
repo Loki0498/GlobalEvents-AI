@@ -1,0 +1,5 @@
+event_id,risk,level,action,owner
+BLR,A power cut stops the opening session,High,Choose an AV vendor with backup power,Vikram Rao
+BLR,Long queues at registration,Medium,Add 4 registration staff,Neha Pillai
+BOM,The permit arrives late,Medium,Submit the form by 14 Jan 2027,Imran Sheikh
+HYD,Some guests travel on the event day,Low,Offer hotel rooms the night before,Farah Khan

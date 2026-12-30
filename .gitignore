@@ -1,0 +1,11 @@
+# Private keys
+.streamlit/secrets.toml
+.env
+
+# Files made by Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Downloaded project files
+*.zip

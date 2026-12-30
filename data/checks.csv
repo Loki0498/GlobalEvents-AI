@@ -1,0 +1,25 @@
+event_id,check_name,done,due_date,owner,next_step
+BLR,Venue contract,yes,2026-12-04,Asha Menon,Signed copy is on file
+BLR,AV vendor,no,2027-01-08,Vikram Rao,Choose a vendor on the Quotations page and sign the contract
+BLR,Catering,yes,2026-12-18,Neha Pillai,Menu is confirmed
+BLR,Safety plan,no,2027-01-09,Imran Sheikh,Add the backup power section and get the plan signed
+BLR,Permits,yes,2027-01-05,Imran Sheikh,Event permit is on file
+BLR,Budget,yes,2026-12-11,Asha Menon,Budget is approved
+BLR,Staffing,no,2027-01-15,Neha Pillai,Confirm 4 more registration staff
+BLR,Guest list,yes,2027-01-07,Vikram Rao,240 guests are confirmed
+BOM,Venue contract,yes,2026-12-15,Rohan Desai,Signed copy is on file
+BOM,AV vendor,no,2027-01-25,Vikram Rao,Ask three vendors for quotations
+BOM,Catering,no,2027-01-27,Neha Pillai,Collect dietary needs from guests
+BOM,Safety plan,no,2027-01-28,Imran Sheikh,Visit the venue and draft the plan
+BOM,Permits,no,2027-01-14,Imran Sheikh,Submit the event permit form
+BOM,Budget,yes,2026-12-20,Rohan Desai,Budget is approved
+BOM,Staffing,no,2027-01-29,Neha Pillai,Confirm the shift plan
+BOM,Guest list,no,2027-01-29,Rohan Desai,Close registrations
+HYD,Venue contract,yes,2027-01-06,Farah Khan,Signed copy is on file
+HYD,AV vendor,no,2027-02-08,Vikram Rao,Ask three vendors for quotations
+HYD,Catering,no,2027-02-12,Neha Pillai,Choose the menu
+HYD,Safety plan,no,2027-02-15,Imran Sheikh,Draft the plan
+HYD,Permits,no,2027-02-10,Imran Sheikh,Submit the event permit form
+HYD,Budget,yes,2027-01-08,Farah Khan,Budget is approved
+HYD,Staffing,no,2027-02-19,Neha Pillai,Confirm the shift plan
+HYD,Guest list,no,2027-02-22,Farah Khan,Send invitations

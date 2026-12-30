@@ -1,0 +1,109 @@
+# GlobalEvents Ops AI: project rules
+
+A portfolio app that helps an events team answer three questions: is the event ready, which vendor should we choose, and what do our documents say?
+
+All people, companies, events, prices and documents are fictional. The app must say so.
+
+## Working rules
+
+1. Claude writes the code. The owner is a beginner on Windows 11 with Python 3.14, runs it, and reports what they see.
+2. Work one block at a time. Stop after each block until the owner says "next".
+3. After each block: run pytest, say what to click, ask one question, commit, run `python scripts/fresh_check.py`.
+4. Python calculates every number and status. The AI only explains them. It never decides, approves or changes anything.
+5. Never put an API key in the code, a commit or a chat. Keep it in `.streamlit/secrets.toml`, which Git ignores.
+6. The app must open and explain itself with no API key.
+7. Tests use a fake Gemini. They need no key and no internet.
+8. Never show a raw error to the user.
+9. Never invent a test score, a result or a source.
+10. Pin every package, and add it only when it is first used.
+
+## Demo date
+
+The app treats today as **11 Jan 2027** and shows this on screen, so the stories never go out of date.
+
+## The programme
+
+**Meridian Leadership Series 2027**
+
+| Event | City | Date | Guests | Expected status |
+|---|---|---|---|---|
+| Leadership Summit | Bengaluru | 22 Jan 2027 | 240 | Not ready |
+| Partner Forum | Mumbai | 12 Feb 2027 | 120 | At risk |
+| Founders Evening | Hyderabad | 5 Mar 2027 | 80 | Ready |
+
+## Readiness rules
+
+Each event has 8 checks: venue contract, AV vendor, catering, safety plan, permits, budget, staffing and guest list.
+
+Each check is **Passed**, **Due** or **Failed**. A check is Failed when it is not done and its due date is before the demo date. It is Due when it is not done and its due date is today or later.
+
+The first matching rule decides the event status:
+
+1. **Not ready**: any critical check has Failed. Critical checks are venue contract, AV vendor, safety plan and permits.
+2. **At risk**: any other check has Failed, or any check is Due within 7 days.
+3. **Ready**: neither rule applies.
+
+## Quotation rules
+
+1. A vendor that misses any must-have requirement is not eligible, however cheap it is.
+2. Eligible vendors are scored out of 100:
+   - Price, 50 points: lowest eligible price ÷ vendor price × 50
+   - Setup time, 25 points: days ready before the event, up to 3, ÷ 3 × 25
+   - Rating, 25 points: rating ÷ 5 × 25
+3. The highest score is marked "Best match". A person makes the decision and must give a reason.
+
+AV quotations for the Leadership Summit. Backup power is a must-have:
+
+| Vendor | Price | Backup power | Ready | Rating | Score |
+|---|---|---|---|---|---|
+| Vendor A | ₹4,90,000 | No | 19 Jan 2027 | 4.5 | Not eligible |
+| Vendor B | ₹5,35,000 | Yes | 19 Jan 2027 | 4.4 | 97.0, best match |
+| Vendor C | ₹6,10,000 | Yes | 19 Jan 2027 | 4.7 | 92.4 |
+
+## The 3 demo stories
+
+1. **"Can the Bengaluru summit go ahead?"** Not yet. The AV vendor and safety plan checks have failed. The page shows who owns each one and the next step.
+2. **"Why not choose the cheapest quotation?"** Vendor A is ₹45,000 cheaper than Vendor B but has no backup power, which is a must-have. Vendor B is the best match.
+3. **"What do our documents say about backup power?"** The answer shows the file, page and passage. A question the documents don't cover gets "Not found in the documents", not a guess.
+
+## Documents
+
+Four fictional PDFs, made with reportlab: venue agreement, AV requirements, vendor policy and event safety plan.
+
+Every answer must show its source. If no passage is relevant enough, the app says so and does not call Gemini. With no API key, it still shows the matching passages.
+
+## The 5 assistant tools
+
+All are read-only:
+
+1. `get_programme_summary`: events, dates and statuses
+2. `get_event_readiness`: checks and status for one event
+3. `compare_quotations`: eligibility, scores and reasons
+4. `search_documents`: matching passages with file and page
+5. `list_open_items`: open work, owners and due dates
+
+Each answer shows the tool used, its sources and a check result. The check confirms that every number in the answer appears in the tool's result.
+
+## Folders
+
+```text
+app.py               starts the app and the navigation
+pages/               one file per page
+core/                rules, data loading, search, assistant, ui.py
+data/                CSV files and the 4 PDFs
+tests/               pytest tests
+scripts/             fresh_check.py and the PDF maker
+.streamlit/          config.toml (shared), secrets.toml (private)
+```
+
+`fresh_check.py` copies the committed code to a temporary folder, installs the packages, runs the tests and confirms the app starts.
+
+## Known limitations
+
+- Decisions and edits last only for the current browser session.
+- There is no login, and no real vendor or guest data.
+- Search covers only the four supplied PDFs.
+
+## Not in scope today
+
+MCP server, user accounts, sending email, and file uploads.
