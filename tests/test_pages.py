@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from core import ai, data
+from core import ai, data, guides
 
+GUIDES_TITLE = "Search real fire-safety advice" if guides.ready() else "The guides are not here yet"
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
 
@@ -32,6 +33,7 @@ def words(app):
      ("assistant", "Ask about readiness, vendors or open work"),
      ("event_brief", "Brief for Leadership Summit"),
      ("how_it_works", "Rules decide, AI explains"),
+     ("guides", GUIDES_TITLE),
      ("open_items", "2 items are overdue")],
 )
 def test_every_page_opens(name, title):

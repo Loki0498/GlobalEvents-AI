@@ -6,7 +6,7 @@
 
 **[Open the live app](https://globalevents-ops-ai.streamlit.app)**. If it has been asleep, it can take a minute to start.
 
-All people, companies, events, prices and documents are fictional. The app treats 11 Jan 2027 as today.
+All people, companies, events, prices and event documents are fictional. The Safety guides page is the exception: it searches 2 real UK government guides. The app treats 11 Jan 2027 as today.
 
 ![Home page: Leadership Summit is not ready, with four key numbers and two overdue items](screenshots/home.png)
 
@@ -46,6 +46,32 @@ The tools hold the rules, so the website and other AI apps get the same statuses
 
 ![Assistant page: a short answer with its check result, tool and source](screenshots/assistant.png)
 
+## Search by meaning (RAG with LangChain)
+
+The **Safety guides** page answers questions from 2 long, real fire-safety guides.
+
+1. `scripts/build_guides.py` downloads the PDFs. LangChain splits them into passages, and Google's `gemini-embedding-001` turns each one into 768 numbers, called an embedding.
+2. When you ask a question, LangChain finds the 4 passages with the closest numbers.
+3. Gemini answers from those passages only. Python checks the numbers and sources, and links to the page.
+
+If embeddings aren't available, the page searches by words instead. The test asks everyday questions and compares both ways of searching:
+
+<!-- guide scores start -->
+Tested on 30 Dec 2026 with 642 passages:
+
+| What was tested | Result |
+|---|---|
+| Right passage in the top 4, by words | 6 of 12 |
+| Right passage in the top 4, by meaning | 11 of 12 |
+| Final answers that were right | 14 of 15 |
+
+Wrong or missing answers:
+
+- How far can people walk to an exit in a big tent with several exits?
+<!-- guide scores end -->
+
+Guides: Fire safety risk assessment, [large places of assembly](https://www.gov.uk/government/publications/fire-safety-risk-assessment-large-places-of-assembly) and [open air events and venues](https://www.gov.uk/government/publications/fire-safety-risk-assessment-open-air-events-and-venues). Crown copyright, reused under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
 ## Test scores
 
 <!-- scores start -->
@@ -68,7 +94,7 @@ More than 100 automated tests also check the rules, pages and safety checks. Git
 
 ## Built with
 
-Python, Streamlit, Google Gemini, NumPy, pypdf and ReportLab.
+Python, Streamlit, Google Gemini, LangChain, MCP, NumPy, pypdf and ReportLab.
 
 ## Run it on Windows
 
@@ -99,13 +125,15 @@ The check starts the server and uses all 5 tools. The other AI app writes its ow
 
 ## Limitations
 
+- The safety guides are UK advice from 2006 and 2007. Local rules can differ, and the app is no substitute for a fire-safety professional.
+- The first search by meaning takes longer, because the app has to load the saved embeddings.
 - Without the AI, document search only matches words and common alternatives, so an unusual wording can miss a passage.
 - The answer checks cover numbers and sources, not every word of an answer.
 - The brief warns about unfamiliar numbers, but it can't tell if the wording is wrong.
 - Quotations cover one event and 3 vendors.
 - Decisions last only for the current browser session.
 - Each visitor gets up to 20 AI answers, to protect the free quota.
-- There is no login and no real data.
+- There is no login and no real event data.
 
 ## How it was built
 

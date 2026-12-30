@@ -11,6 +11,8 @@ NOT_FOUND = "not found"        # No passage matches the question
 UNCLEAR = "unclear"            # Passages match, but the AI saw no answer in them
 PASSAGES_ONLY = "passages"     # Passages found, but no written answer
 
+AI_IS_DOWN = "The AI can't write an answer right now, but these passages match your question."
+
 INSTRUCTIONS = """You answer questions for an events team using only the numbered passages.
 Rules:
 - Use only facts written in the passages. Never use outside knowledge and never guess.
@@ -67,7 +69,20 @@ def answer_question(question: str, use_ai: bool = True) -> Answer:
 
     # The word search can miss unusual wording. Then the AI may look through every passage,
     # but its answer still has to name a source and pass the same checks.
-    passages = matches or all_passages()
+    if matches:
+        return write_answer(question, matches)
+    answer = write_answer(question, all_passages())
+    if answer.result == ANSWERED:
+        return answer
+    if answer.text == AI_IS_DOWN:
+        return Answer(
+            UNCLEAR, "No passage has these words, and the AI isn't answering right now.", []
+        )
+    return not_found
+
+
+def write_answer(question: str, passages: list[Passage]) -> Answer:
+    """Gemini answers from these passages. Python then checks the sources and numbers."""
     numbered = "\n\n".join(
         f"[{i}] {p.title}, page {p.page}, {p.section}: {p.text}"
         for i, p in enumerate(passages, start=1)
@@ -77,19 +92,9 @@ def answer_question(question: str, use_ai: bool = True) -> Answer:
             INSTRUCTIONS, f"Passages:\n{numbered}\n\nQuestion:\n{question}", SCHEMA
         )
     except ai.AIUnavailable:
-        if not matches:
-            return Answer(
-                UNCLEAR, "No passage has these words, and the AI isn't answering right now.", []
-            )
-        return Answer(
-            PASSAGES_ONLY,
-            "The AI can't write an answer right now, but these passages match your question.",
-            passages,
-        )
+        return Answer(PASSAGES_ONLY, AI_IS_DOWN, passages)
 
     if reply.get("found") is False:
-        if not matches:
-            return not_found
         return Answer(
             UNCLEAR,
             "The AI didn't find a clear answer. Check these passages yourself.",
@@ -102,8 +107,6 @@ def answer_question(question: str, use_ai: bool = True) -> Answer:
     evidence = " ".join(f"{p.title} {p.page} {p.section} {p.text}" for p in used)
     real_sources = used and all(s in range(1, len(passages) + 1) for s in sources)
     if not text or not real_sources or unsupported_numbers(text, evidence):
-        if not matches:
-            return not_found
         return Answer(
             PASSAGES_ONLY,
             "The AI's answer did not match its sources, so it is not shown. These passages "

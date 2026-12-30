@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-30",
+  "model": "gemini-3.5-flash-lite",
+  "embeddings": "models/gemini-embedding-001",
+  "passages": 642,
+  "words": 6,
+  "meaning": 11,
+  "searched": 12,
+  "passed": 14,
+  "total": 15,
+  "results": [
+    {
+      "question": "How much space is needed between rows of chairs?",
+      "skipped": false,
+      "passed": true,
+      "answer": "In fixed seats, there must be a clear space of at least 305mm between the back of one seat and the front of the seat behind it, or the nearest point for automatic tip-up seats.",
+      "result": "answered",
+      "meaning": true,
+      "words": true
+    },
+    {
+      "question": "How wide should the aisles between blocks of seats be?",
+      "skipped": false,
+      "passed": true,
+      "answer": "Gangways should be adequate for the number of seats served and be at least 1.05m wide.",
+      "result": "answered",
+      "meaning": true,
+      "words": false
+    },
+    {
+      "question": "How much floor space does each standing guest need?",
+      "skipped": false,
+      "passed": true,
+      "answer": "For standing spectator or audience areas or bars (unseated), the typical occupant density is 0.3 m2 per person. In un-seated areas, foyers, concourses or bars, maximum numbers may be estimated based on a value of 0.3 to 0.5 m2 per person.",
+      "result": "answered",
+      "meaning": true,
+      "words": true
+    },
+    {
+      "question": "How wide should the way out be if a guest uses a wheelchair?",
+      "skipped": false,
+      "passed": true,
+      "answer": "Where wheelchair users are likely to use an escape route, its width should be not less than 900mm.",
+      "result": "answered",
+      "meaning": true,
+      "words": true
+    },
+    {
+      "question": "How far can people walk to an exit in a big tent with several exits?",
+      "skipped": false,
+      "passed": false,
+      "answer": "The AI didn't find a clear answer. Check these passages yourself.",
+      "result": "unclear",
+      "meaning": false,
+      "words": false
+    },
+    {
+      "question": "How fast should everybody be able to leave a normal-risk venue?",
+      "skipped": false,
+      "passed": true,
+      "answer": "For normal risk indoor premises, the established reasonable escape time is 2.5 minutes. For open-air events with a normal risk, Table 4 lists the time as greater than 5 and less than 10 minutes.",
+      "result": "answered",
+      "meaning": true,
+      "words": false
+    },
+    {
+      "question": "How many water extinguishers does a hall need for its size?",
+      "skipped": false,
+      "passed": true,
+      "answer": "Typically for the Class A fire risk, the provision of one water-based extinguisher for approximately every 200m2 of floor space, with a minimum of two extinguishers, will normally be adequate.",
+      "result": "answered",
+      "meaning": true,
+      "words": true
+    },
+    {
+      "question": "What is the furthest anyone should go to grab an extinguisher?",
+      "skipped": false,
+      "passed": true,
+      "answer": "Ideally, no one should have to travel more than 30m to reach a fire extinguisher.",
+      "result": "answered",
+      "meaning": true,
+      "words": false
+    },
+    {
+      "question": "If the mains electricity fails, how long must the fire alarm keep working?",
+      "skipped": false,
+      "passed": true,
+      "answer": "The back-up power system should normally be capable of operating the fire-warning and detection system for a minimum period of 24 hours and sounding the alarm signal for 30 minutes.",
+      "result": "answered",
+      "meaning": true,
+      "words": false
+    },
+    {
+      "question": "How often should a diesel fire pump be run?",
+      "skipped": false,
+      "passed": true,
+      "answer": "Diesel fire pumps should be given a test run for 30 minutes each week.",
+      "result": "answered",
+      "meaning": true,
+      "words": true
+    },
+    {
+      "question": "Can a disabled guest be left by themselves in a refuge?",
+      "skipped": false,
+      "passed": true,
+      "answer": "Disabled people should not be left alone in a refuge area whilst waiting for assistance to evacuate the building.",
+      "result": "answered",
+      "meaning": true,
+      "words": true
+    },
+    {
+      "question": "With how many staff must I write down my fire risk findings?",
+      "skipped": false,
+      "passed": true,
+      "answer": "You must record the significant findings of the fire risk assessment if your organisation employs five or more people.",
+      "result": "answered",
+      "meaning": true,
+      "words": false
+    },
+    {
+      "question": "What is the wifi password?",
+      "skipped": false,
+      "passed": true,
+      "answer": "The AI didn't find a clear answer. Check these passages yourself.",
+      "result": "unclear"
+    },
+    {
+      "question": "How much does Vendor B charge?",
+      "skipped": false,
+      "passed": true,
+      "answer": "The AI didn't find a clear answer. Check these passages yourself.",
+      "result": "unclear"
+    },
+    {
+      "question": "Who won the last cricket world cup?",
+      "skipped": false,
+      "passed": true,
+      "answer": "The AI didn't find a clear answer. Check these passages yourself.",
+      "result": "unclear"
+    }
+  ]
+}

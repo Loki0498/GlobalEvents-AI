@@ -18,6 +18,7 @@ page = st.navigation(
         st.Page("views/event_readiness.py", title="Event readiness"),
         st.Page("views/quotations.py", title="Quotations"),
         st.Page("views/documents.py", title="Documents"),
+        st.Page("views/guides.py", title="Safety guides"),
         st.Page("views/assistant.py", title="Assistant"),
         st.Page("views/open_items.py", title="Open items"),
         st.Page("views/event_brief.py", title="Event brief"),
@@ -27,7 +28,10 @@ page = st.navigation(
 
 with st.sidebar:
     st.markdown(f":gray[Demo date: {day(DEMO_DATE)}]")
-    st.markdown(":gray[All people, companies, events, prices and documents are fictional.]")
+    st.markdown(
+        ":gray[All people, companies, events, prices and event documents are fictional. Only "
+        "the Safety guides page uses real documents.]"
+    )
 
 try:
     page.run()

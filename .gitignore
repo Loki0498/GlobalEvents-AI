@@ -7,5 +7,9 @@
 __pycache__/
 .pytest_cache/
 
+# Downloaded guides and unfinished work. The app uses the saved passages.
+data/guides/pdfs/
+data/guides/unfinished.*
+
 # Downloaded project files
 *.zip

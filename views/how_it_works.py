@@ -6,6 +6,8 @@ from core import ui
 from core.data import DataProblem
 from core.settings import DATA_FOLDER
 
+guide_scores = DATA_FOLDER.parent / "evaluation" / "guides.json"
+
 ui.page_header(
     "How it works",
     "Rules decide, AI explains",
@@ -51,10 +53,30 @@ if failed:
     with st.expander("Questions it failed"):
         st.markdown("\n".join(f"- {ui.plain(r['question'])}" for r in failed))
 
+ui.section("How it searches documents")
+st.markdown(
+    "- **Documents** has 26 short passages, so Python matches words first. If nothing matches, "
+    "the AI may read them all.\n"
+    "- **Safety guides** has hundreds of passages, so it searches by meaning. Each passage is "
+    "saved as a list of numbers called an embedding, and close numbers mean similar text.\n"
+    "- Both show their source, and Python checks the numbers in the answer."
+)
+if guide_scores.exists():
+    guide = json.loads(guide_scores.read_text(encoding="utf-8"))
+    ui.table(
+        ["Safety guides test", "Result"],
+        [
+            ["Right passage found by words", f"{guide['words']} of {guide['searched']}"],
+            ["Right passage found by meaning", f"{guide['meaning']} of {guide['searched']}"],
+            ["Final answers that were right", f"{guide['passed']} of {guide['total']}"],
+        ],
+    )
+
 ui.section("What it can't do")
 st.markdown(
     "- The checks cover numbers and sources, not every word of an answer.\n"
     "- Decisions last only for your browser session.\n"
-    "- All data is fictional."
+    "- The safety guides are UK advice. Local rules can differ.\n"
+    "- All event data is fictional."
 )
 st.link_button("See the code on GitHub", "https://github.com/Loki0498/GlobalEvents-AI")

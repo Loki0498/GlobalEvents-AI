@@ -100,38 +100,47 @@ def read_passages(folder: Path = FOLDER) -> list[Passage]:
     return passages
 
 
+class WordIndex:
+    """Finds passages that share words with a question. Rare words count more."""
+
+    def __init__(self, passages: list[Passage]):
+        self.passages = passages
+        # Heading words count twice.
+        counted = [words(f"{p.section} {p.section} {p.text}") for p in passages]
+        self.vocabulary = {w: i for i, w in enumerate(sorted(set().union(*counted)))}
+        self.counts = np.zeros((len(passages), len(self.vocabulary)))
+        for row, passage_words in enumerate(counted):
+            for word in passage_words:
+                self.counts[row, self.vocabulary[word]] += 1
+        # A word found in few passages tells us more than a word found in many.
+        self.weights = np.log((len(passages) + 1) / ((self.counts > 0).sum(axis=0) + 0.5))
+
+    def search(self, question: str, most: int = MOST_PASSAGES) -> list[Passage]:
+        """Return the matching passages, best first. An empty list means not found."""
+        asked = list(dict.fromkeys(words(question)))
+        known = [self.vocabulary[word] for word in asked if word in self.vocabulary]
+        if not known:
+            return []
+        # A word that is in no document counts against the match.
+        unknown_weight = np.log((len(self.passages) + 1) / 0.5) * (len(asked) - len(known))
+        total = self.weights[known].sum() + unknown_weight
+        found = self.counts[:, known]
+        share = ((found > 0) * self.weights[known]).sum(axis=1) / total
+        strength = (found / (found + 1.0) * self.weights[known]).sum(axis=1)
+        order = np.argsort(-strength, kind="stable")
+        good = [i for i in order if share[i] >= ENOUGH_MATCH][:most]
+        return [self.passages[i] for i in good]
+
+
 @lru_cache(maxsize=1)
-def _index():
-    """Count the words in every passage. Heading words count twice."""
-    passages = read_passages()
-    counted = [words(f"{p.section} {p.section} {p.text}") for p in passages]
-    vocabulary = {word: i for i, word in enumerate(sorted(set().union(*counted)))}
-    counts = np.zeros((len(passages), len(vocabulary)))
-    for row, passage_words in enumerate(counted):
-        for word in passage_words:
-            counts[row, vocabulary[word]] += 1
-    # A word found in few passages tells us more than a word found in many.
-    weights = np.log((len(passages) + 1) / ((counts > 0).sum(axis=0) + 0.5))
-    return passages, vocabulary, counts, weights
+def _index() -> WordIndex:
+    return WordIndex(read_passages())
 
 
 def all_passages() -> list[Passage]:
-    return list(_index()[0])
+    return list(_index().passages)
 
 
 def search(question: str) -> list[Passage]:
-    """Return up to 3 matching passages, best first. An empty list means not found."""
-    passages, vocabulary, counts, weights = _index()
-    asked = list(dict.fromkeys(words(question)))
-    known = [vocabulary[word] for word in asked if word in vocabulary]
-    if not known:
-        return []
-    # A word that is in no document counts against the match.
-    unknown_weight = np.log((len(passages) + 1) / 0.5) * (len(asked) - len(known))
-    total = weights[known].sum() + unknown_weight
-    found = counts[:, known]
-    share = ((found > 0) * weights[known]).sum(axis=1) / total
-    strength = (found / (found + 1.0) * weights[known]).sum(axis=1)
-    order = np.argsort(-strength, kind="stable")
-    good = [i for i in order if share[i] >= ENOUGH_MATCH][:MOST_PASSAGES]
-    return [passages[i] for i in good]
+    """Return up to 3 matching passages from the 4 event documents, best first."""
+    return _index().search(question)

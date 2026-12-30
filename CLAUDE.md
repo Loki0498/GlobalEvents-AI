@@ -2,7 +2,7 @@
 
 A portfolio app that helps an events team answer three questions: is the event ready, which vendor should we choose, and what do our documents say?
 
-All people, companies, events, prices and documents are fictional. The app must say so.
+All people, companies, events, prices and event documents are fictional. The app must say so. Only the Safety guides page uses real documents.
 
 ## Working rules
 
@@ -77,6 +77,14 @@ Python first finds passages by matching words, with no AI. If none match, Gemini
 
 Each visitor gets up to 20 AI answers, to protect the free quota.
 
+## Safety guides
+
+Two real UK government fire-safety guides, reused under the Open Government Licence v3.0. The page must credit them and say that local rules can differ.
+
+`scripts/build_guides.py` downloads, splits and embeds them once, using LangChain. `data/guides/` keeps the passages and embeddings, not the PDFs. The app embeds only the question, finds the 4 closest passages and uses the same checks as the event documents. Without a key, or if embeddings fail, it searches by words.
+
+`scripts/evaluate_guides.py` compares search by words with search by meaning, and checks the final answers. The 4 fictional event documents keep the simpler word search, because 26 passages don't need embeddings.
+
 ## The 5 assistant tools
 
 All are read-only:
@@ -112,7 +120,7 @@ views/               one file per page (Streamlit treats a folder named "pages" 
 core/                rules, data loading, search, assistant, ui.py
 data/                CSV files and the 4 PDFs
 tests/               pytest tests
-scripts/             fresh_check.py, check_mcp.py, evaluate.py and the PDF maker
+scripts/             fresh_check.py, check_mcp.py, build_guides.py, both evaluations and the PDF maker
 screenshots/         images for the README
 evaluation/          real scores from the test questions
 .streamlit/          config.toml (shared), secrets.toml (private)
@@ -124,7 +132,7 @@ evaluation/          real scores from the test questions
 
 - Decisions and edits last only for the current browser session.
 - There is no login, and no real vendor or guest data.
-- Search covers only the four supplied PDFs. Without the AI, it only matches words and common alternatives.
+- The assistant and MCP search only the four event documents, not the safety guides. Without the AI, it only matches words and common alternatives.
 - The answer check covers numbers and sources, not every word of an answer.
 
 ## Not in scope

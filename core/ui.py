@@ -85,10 +85,12 @@ def table(headings: list[str], rows: list[list[str]], numbers: tuple[int, ...] =
     st.markdown("\n".join(lines))
 
 
-def source_card(title: str, page: int, heading: str, passage: str) -> None:
+def source_card(title: str, page: int, heading: str, passage: str, link: str = "") -> None:
     """Where an answer comes from: the document, page and exact passage."""
     with st.container(border=True):
         st.markdown(f"**{title}, page {page}**  \n:gray[{heading}]  \n{plain(passage)}")
+        if link:
+            st.markdown(f"[Read page {page} in the guide]({link}#page={page})")
 
 
 def question_box(name: str, label: str, button: str) -> str:
