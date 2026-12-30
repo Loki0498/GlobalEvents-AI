@@ -1,0 +1,71 @@
+"""Shared pieces of the design, so every page looks the same."""
+
+from pathlib import Path
+
+import streamlit as st
+
+from core.readiness import AT_RISK, NOT_READY, READY
+
+STYLE = Path(__file__).resolve().parent.parent / "assets" / "style.css"
+
+# Every status has a word, an icon and a colour. Colour is never used alone.
+STATUS_LOOK = {
+    READY: ("green", ":material/check_circle:"),
+    AT_RISK: ("orange", ":material/warning:"),
+    NOT_READY: ("red", ":material/cancel:"),
+    "Best match": ("green", ":material/check_circle:"),
+    "Eligible": ("gray", ":material/check:"),
+    "Not eligible": ("red", ":material/cancel:"),
+    "High": ("red", ":material/priority_high:"),
+    "Medium": ("orange", ":material/warning:"),
+    "Low": ("gray", ":material/info:"),
+}
+
+
+def apply_style() -> None:
+    st.html(STYLE)
+
+
+def status_badge(status: str) -> None:
+    colour, icon = STATUS_LOOK[status]
+    st.badge(status, color=colour, icon=icon)
+
+
+def page_header(context: str, answer: str, summary: str, status: str | None = None) -> None:
+    """The answer comes first: small context line, big sentence, short summary."""
+    st.markdown(f":gray[{context}]")
+    st.title(answer, anchor=False)
+    if status:
+        status_badge(status)
+    st.markdown(summary)
+
+
+def section(title: str) -> None:
+    st.space("small")
+    st.header(title, anchor=False)
+
+
+def kpi_row(numbers: list[tuple[str, str]]) -> None:
+    """Numbers side by side. They wrap to two per row on a phone."""
+    with st.container(horizontal=True, gap="medium"):
+        for label, value in numbers:
+            st.metric(label, value, width=150)
+
+
+def empty_state(message: str) -> None:
+    st.markdown(f":gray[{message}]")
+
+
+def work_item(title: str, detail: str, footnote: str) -> None:
+    """One piece of work: what it is, what to do, and who does it."""
+    st.markdown(f"**{title}**  \n{detail}  \n:gray[{footnote}]")
+
+
+def table(headings: list[str], rows: list[list[str]], numbers: tuple[int, ...] = ()) -> None:
+    """A plain table that wraps on a phone. Columns listed in numbers align right."""
+    lines = [
+        "| " + " | ".join(headings) + " |",
+        "|" + "|".join("---:" if i in numbers else "---" for i in range(len(headings))) + "|",
+    ]
+    lines += ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows]
+    st.markdown("\n".join(lines))

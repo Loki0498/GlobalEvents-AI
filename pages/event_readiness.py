@@ -1,75 +1,77 @@
 import streamlit as st
 
-from core import data
+from core import data, ui
 from core.formatting import count, day
-from core.readiness import AT_RISK, FAILED, NOT_READY, all_events
+from core.readiness import DUE, FAILED, PASSED, all_events
 
 events = {e["event_id"]: e for e in all_events()}
 
-st.title("Event readiness")
 chosen = st.selectbox(
     "Event",
     list(events),
     format_func=lambda key: f"{events[key]['name']}, {events[key]['city']}",
 )
 event = events[chosen]
+by_result = {
+    result: [c for c in event["checks"] if c["result"] == result]
+    for result in (FAILED, DUE, PASSED)
+}
 
-summary = (
-    f"{event['name']} is {event['status'].lower()}. "
-    f"{event['passed']} of {len(event['checks'])} checks have passed."
+ui.page_header(
+    f"{day(event['event_date'])} · {event['venue']}, {event['city']} · {event['guests']} guests",
+    f"{event['name']} is {event['status'].lower()}",
+    f"{event['passed']} of {len(event['checks'])} checks have passed, with "
+    f"{count(event['days_left'], 'day')} left. Event lead: {event['event_lead']}.",
+    event["status"],
 )
-if event["status"] == NOT_READY:
-    st.error(summary)
-elif event["status"] == AT_RISK:
-    st.warning(summary)
+
+ui.section("Failed checks")
+if not by_result[FAILED]:
+    ui.empty_state("No checks have failed.")
+for position, check in enumerate(by_result[FAILED]):
+    if position:
+        st.divider()
+    critical = " (critical)" if check["critical"] else ""
+    ui.work_item(
+        f"{check['check_name']}{critical}",
+        f"{check['next_step']}.",
+        f"{check['owner']} · was due {day(check['due_date'])}",
+    )
+
+ui.section("Still to do")
+if by_result[DUE]:
+    ui.table(
+        ["Check", "Next step", "Owner", "Due"],
+        [
+            [c["check_name"], c["next_step"], c["owner"], day(c["due_date"])]
+            for c in by_result[DUE]
+        ],
+    )
 else:
-    st.success(summary)
+    ui.empty_state("No other checks are open.")
 
-st.caption(
-    f"{day(event['event_date'])}, {event['venue']}, {event['guests']} guests. "
-    f"{count(event['days_left'], 'day')} left. Event lead: {event['event_lead']}."
-)
+ui.section("Passed")
+if by_result[PASSED]:
+    st.markdown(", ".join(c["check_name"] for c in by_result[PASSED]) + ".")
+else:
+    ui.empty_state("No checks have passed yet.")
 
-st.header("Failed checks")
-failed = [c for c in event["checks"] if c["result"] == FAILED]
-if not failed:
-    st.write("No checks have failed.")
-for check in failed:
-    with st.container(border=True):
-        label = "critical" if check["critical"] else "not critical"
-        st.markdown(f"**{check['check_name']}** ({label})")
-        st.write(f"{check['next_step']}.")
-        st.caption(f"Owner: {check['owner']}. Was due {day(check['due_date'])}.")
+ui.section("Schedule")
+schedule = data.for_event("schedule", chosen)
+if schedule:
+    ui.table(
+        ["Time", "Activity", "Lead"],
+        [[s["start_time"], s["activity"], s["lead"]] for s in schedule],
+    )
+else:
+    ui.empty_state("No schedule has been added yet.")
 
-st.header("All checks")
-st.dataframe(
-    [
-        {
-            "Check": c["check_name"],
-            "Result": c["result"],
-            "Critical": "Yes" if c["critical"] else "No",
-            "Owner": c["owner"],
-            "Due": day(c["due_date"]),
-        }
-        for c in event["checks"]
-    ],
-    hide_index=True,
-)
-
-st.header("Schedule")
-st.dataframe(
-    [
-        {"Time": s["start_time"], "Activity": s["activity"], "Lead": s["lead"]}
-        for s in data.for_event("schedule", chosen)
-    ],
-    hide_index=True,
-)
-
-st.header("Risks")
-st.dataframe(
-    [
-        {"Risk": r["risk"], "Level": r["level"], "Action": r["action"], "Owner": r["owner"]}
-        for r in data.for_event("risks", chosen)
-    ],
-    hide_index=True,
-)
+ui.section("Risks")
+risks = data.for_event("risks", chosen)
+if not risks:
+    ui.empty_state("No risks have been recorded.")
+for position, risk in enumerate(risks):
+    if position:
+        st.divider()
+    ui.status_badge(risk["level"])
+    ui.work_item(risk["risk"], f"{risk['action']}.", risk["owner"])

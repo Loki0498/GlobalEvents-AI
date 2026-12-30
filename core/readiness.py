@@ -62,3 +62,14 @@ def all_events(today: date = DEMO_DATE) -> list[dict]:
         for event in data.load("events")
     ]
     return sorted(events, key=lambda e: e["event_date"])
+
+
+def headline(events: list[dict]) -> tuple[str, str]:
+    """Return one sentence that answers "are we ready?", and its status."""
+    for status in (NOT_READY, AT_RISK):
+        names = [e["name"] for e in events if e["status"] == status]
+        if len(names) == 1:
+            return f"{names[0]} is {status.lower()}", status
+        if names:
+            return f"{len(names)} events are {status.lower()}", status
+    return "All events are ready", READY

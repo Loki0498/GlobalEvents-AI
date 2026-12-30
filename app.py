@@ -4,11 +4,13 @@ import logging
 
 import streamlit as st
 
+from core import ui
 from core.data import DataProblem
 from core.formatting import day
 from core.settings import DEMO_DATE
 
 st.set_page_config(page_title="GlobalEvents Ops AI", layout="wide")
+ui.apply_style()
 
 page = st.navigation(
     [
@@ -19,8 +21,9 @@ page = st.navigation(
     ]
 )
 
-st.sidebar.caption(f"Demo date: {day(DEMO_DATE)}")
-st.sidebar.caption("All people, companies, events and prices are fictional.")
+with st.sidebar:
+    st.markdown(f":gray[Demo date: {day(DEMO_DATE)}]")
+    st.markdown(":gray[All people, companies, events and prices are fictional.]")
 
 try:
     page.run()

@@ -11,7 +11,7 @@ from core.open_items import list_open_items
 from core.quotations import compare, decision_problems
 from core.readiness import (
     ALL_CHECKS, AT_RISK, CRITICAL_CHECKS, DUE, FAILED, NOT_READY, PASSED, READY,
-    all_events, assess, check_result,
+    all_events, assess, check_result, headline,
 )
 
 TODAY = date(2027, 1, 11)
@@ -83,11 +83,30 @@ def test_demo_events_match_claude_md():
     assert failed == {"AV vendor", "Safety plan"}
 
 
+def test_headline_leads_with_the_worst_status():
+    assert headline(all_events()) == ("Leadership Summit is not ready", NOT_READY)
+    ready = {"name": "A", "status": READY}
+    risky = {"name": "B", "status": AT_RISK}
+    assert headline([ready, risky]) == ("B is at risk", AT_RISK)
+    assert headline([risky, risky]) == ("2 events are at risk", AT_RISK)
+    assert headline([ready]) == ("All events are ready", READY)
+
+
 def test_demo_quotations_match_claude_md():
     results = compare(data.for_event("quotations", "BLR"), date(2027, 1, 22))
     assert [(r["vendor"], r["score"], r["best_match"]) for r in results] == [
         ("Vendor B", 97.0, True), ("Vendor C", 92.4, False), ("Vendor A", None, False),
     ]
+
+
+def test_reasons_stay_true_when_the_best_match_is_not_the_cheapest():
+    base = {"backup_power": True, "ready_date": date(2027, 1, 19)}
+    quotes = [{**base, "vendor": "Strong", "price": 102, "rating": 5.0},
+              {**base, "vendor": "Cheap", "price": 100, "rating": 2.0}]
+    best, other = compare(quotes, date(2027, 1, 22))
+    assert best["vendor"] == "Strong"
+    assert "Lowest price" not in best["why"]
+    assert "more than" not in other["why"]
 
 
 def test_no_best_match_when_nobody_is_eligible():

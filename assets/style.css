@@ -1,0 +1,51 @@
+/* The only custom CSS in the app. Streamlit updates can break it, so keep it small. */
+
+/* Keep lines a comfortable length on wide screens. */
+[data-testid="stMainBlockContainer"] {
+  max-width: 64rem;
+  padding-top: 4rem;
+}
+
+/* Use the normal text size for number labels, so there are only three sizes. */
+[data-testid="stMetricLabel"] p {
+  font-size: 1rem;
+}
+
+/* Links to other pages: teal, normal text size, in line with the text above. */
+[data-testid="stMain"] [data-testid="stPageLink"] a {
+  padding-left: 0;
+}
+[data-testid="stMain"] [data-testid="stPageLink"] p {
+  color: light-dark(#0f766e, #5eead4);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Tighter space around the main heading and dividers. */
+[data-testid="stMain"] h1 {
+  padding-top: 0;
+}
+[data-testid="stMain"] hr {
+  margin: 0.25rem 0;
+}
+
+/* Tables: full width, lines between rows only, and last column never wraps. */
+[data-testid="stMain"] table {
+  width: 100%;
+}
+[data-testid="stMain"] :is(th, td) {
+  border-width: 0 0 1px;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+}
+[data-testid="stMain"] :is(th, td):last-child {
+  padding-right: 0;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  [data-testid="stMain"] :is(th, td) {
+    padding-right: 0.5rem;
+    vertical-align: top;
+  }
+}

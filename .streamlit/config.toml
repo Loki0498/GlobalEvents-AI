@@ -1,5 +1,55 @@
 [client]
 showErrorDetails = "none"
+toolbarMode = "viewer"
 
 [browser]
 gatherUsageStats = false
+
+# Three text sizes only: 30px for the answer, 20px for sections, 16px for the rest.
+[theme]
+font = "sans-serif"
+baseFontSize = 16
+headingFontSizes = ["1.875rem", "1.25rem", "1.25rem", "1rem", "1rem", "1rem"]
+headingFontWeights = [650, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.875rem"
+metricValueFontWeight = 600
+baseRadius = "0.5rem"
+showSidebarBorder = false
+
+[theme.light]
+primaryColor = "#0F766E"
+linkColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F6"
+textColor = "#1B2426"
+borderColor = "#DDE1E2"
+grayTextColor = "#566164"
+greenTextColor = "#166534"
+greenBackgroundColor = "#E7F5EC"
+orangeTextColor = "#8A4B08"
+orangeBackgroundColor = "#FDF1DC"
+redTextColor = "#A32020"
+redBackgroundColor = "#FCEBEA"
+
+[theme.light.sidebar]
+backgroundColor = "#F5F6F6"
+secondaryBackgroundColor = "#E8EBEB"
+
+[theme.dark]
+primaryColor = "#0F766E"
+linkColor = "#5EEAD4"
+backgroundColor = "#12181A"
+secondaryBackgroundColor = "#1C2427"
+textColor = "#EDF1F1"
+borderColor = "#344043"
+grayTextColor = "#A9B5B7"
+greenTextColor = "#86E0A6"
+greenBackgroundColor = "#163323"
+orangeTextColor = "#F5C36B"
+orangeBackgroundColor = "#3A2A10"
+redTextColor = "#FFA8A2"
+redBackgroundColor = "#421D1D"
+
+[theme.dark.sidebar]
+backgroundColor = "#1C2427"
+secondaryBackgroundColor = "#2A3538"

@@ -1,71 +1,88 @@
 import streamlit as st
 
-from core import data
+from core import data, ui
 from core.formatting import count, day, money
-from core.quotations import compare, decision_problems
+from core.quotations import (
+    PRICE_POINTS, RATING_POINTS, SETUP_POINTS, compare, decision_problems,
+)
 
 EVENT_ID = "BLR"
 
 event = next(e for e in data.load("events") if e["event_id"] == EVENT_ID)
 quotes = compare(data.for_event("quotations", EVENT_ID), event["event_date"])
 best = next((q for q in quotes if q["best_match"]), None)
-
-st.title("Quotations")
-st.caption(f"AV for {event['name']}, {event['city']}, {day(event['event_date'])}")
+context = f"AV for {event['name']}, {event['city']} · {day(event['event_date'])}"
 
 if best is None:
-    st.warning("No vendor meets the must-have requirement. Ask for new quotations.")
+    ui.page_header(
+        context, "No vendor meets the must-have", "Ask for new quotations with backup power."
+    )
     st.stop()
 
-st.subheader(f"{best['vendor']} is the best match at {money(best['price'])}")
 cheapest = min(quotes, key=lambda q: q["price"])
-if not cheapest["eligible"]:
-    saving = money(best["price"] - cheapest["price"])
-    st.write(
-        f"{cheapest['vendor']} is {saving} cheaper, but it has no backup power, "
-        "which is a must-have."
+if cheapest["eligible"]:
+    summary = "It has the highest score of the vendors with backup power."
+else:
+    summary = (
+        f"{cheapest['vendor']} is {money(best['price'] - cheapest['price'])} cheaper, but it "
+        "has no backup power, which is a must-have."
     )
+ui.page_header(context, f"{best['vendor']} is the best match at {money(best['price'])}", summary)
 
 for column, quote in zip(st.columns(len(quotes)), quotes):
-    with column.container(border=True):
+    with column.container(border=True, height="stretch"):
         st.markdown(f"**{quote['vendor']}**")
         if quote["best_match"]:
-            st.write("Best match")
-        elif quote["eligible"]:
-            st.write("Eligible")
+            ui.status_badge("Best match")
         else:
-            st.write("Not eligible")
+            ui.status_badge("Eligible" if quote["eligible"] else "Not eligible")
         st.metric("Price", money(quote["price"]))
-        st.write(f"Score: {quote['score']} of 100" if quote["eligible"] else "Score: none")
-        st.write(f"Backup power: {'Yes' if quote['backup_power'] else 'No'}")
-        st.write(f"Ready {count(quote['days_early'], 'day')} before the event")
-        st.write(f"Rating: {quote['rating']} of 5")
-        st.write(f"Payment: {quote['payment_terms']}")
+        st.markdown(quote["why"])
+        score = f"{quote['score']} of 100" if quote["eligible"] else "Not scored"
+        st.markdown(
+            f":gray[Score:] {score}  \n"
+            f":gray[Backup power:] {'Yes' if quote['backup_power'] else 'No'}  \n"
+            f":gray[Ready:] {count(quote['days_early'], 'day')} before  \n"
+            f":gray[Rating:] {quote['rating']} of 5  \n"
+            f":gray[Payment:] {quote['payment_terms']}"
+        )
 
 with st.expander("How the score works"):
-    st.write(
-        "A vendor without backup power is not eligible. Other vendors get up to 50 points "
-        "for price, 25 for setup time and 25 for rating."
+    st.markdown(
+        "Vendors without backup power are not scored. The others get points for price, "
+        "for being ready up to 3 days early, and for their rating."
+    )
+    ui.table(
+        ["Vendor", f"Price, of {PRICE_POINTS}", f"Setup, of {SETUP_POINTS}",
+         f"Rating, of {RATING_POINTS}", "Total"],
+        [
+            [q["vendor"], *(f"{points:.1f}" for points in q["points"]), f"{q['score']:.1f}"]
+            for q in quotes
+            if q["eligible"]
+        ],
+        numbers=(1, 2, 3, 4),
     )
 
-st.header("Your decision")
+ui.section("Your decision")
 decision = st.session_state.get("vendor_decision")
 if decision:
-    st.success(f"{decision['vendor']} approved by {decision['approver']}.")
-    st.write(f"Reason: {decision['reason']}")
-    st.caption(
-        "This is saved for this browser session only. The AV vendor check stays failed "
-        "until the contract is signed."
+    st.success(
+        f"{decision['vendor']} approved by {decision['approver']}.",
+        icon=":material/check_circle:",
+    )
+    st.markdown(f"Reason: {decision['reason']}")
+    st.markdown(
+        ":gray[Saved for this browser session only. The AV vendor check stays failed until "
+        "the contract is signed.]"
     )
     if st.button("Change decision"):
         del st.session_state["vendor_decision"]
         st.rerun()
 else:
     with st.form("decision"):
-        eligible = [q for q in quotes if q["eligible"]]
         vendor = st.selectbox(
             "Vendor",
-            eligible,
+            [q for q in quotes if q["eligible"]],
             index=None,
             placeholder="Choose a vendor",
             format_func=lambda q: f"{q['vendor']}, {money(q['price'])}",
@@ -75,7 +92,7 @@ else:
         if st.form_submit_button("Approve vendor", type="primary"):
             problems = decision_problems(vendor, approver, reason)
             if problems:
-                st.error(" ".join(problems))
+                st.error(" ".join(problems), icon=":material/error:")
             else:
                 st.session_state["vendor_decision"] = {
                     "vendor": vendor["vendor"],
