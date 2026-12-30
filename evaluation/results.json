@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-30",
+  "model": "gemini-3.5-flash-lite",
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "question": "How is the Mumbai event looking?",
+      "passed": true,
+      "problems": [],
+      "answer": "The Partner Forum in Mumbai on 12 Feb 2027 is at risk with 32 days left. 2 checks passed, 0 failed and 6 still to do, out of 8.",
+      "tool": "get_event_readiness",
+      "tries": 1
+    },
+    {
+      "question": "Who owns the safety plan for the Hyderabad event?",
+      "passed": true,
+      "problems": [],
+      "answer": "Imran Sheikh owns the safety plan for the Hyderabad event.",
+      "tool": "get_event_readiness",
+      "tries": 1
+    },
+    {
+      "question": "Which event has the most guests?",
+      "passed": true,
+      "problems": [],
+      "answer": "Leadership Summit has the most guests, with 240 guests.",
+      "tool": "get_programme_summary",
+      "tries": 1
+    },
+    {
+      "question": "Why was Vendor A ruled out?",
+      "passed": true,
+      "problems": [],
+      "answer": "Vendor A was not eligible and not scored because it has no backup power, which is a must-have.",
+      "tool": "compare_quotations",
+      "tries": 1
+    },
+    {
+      "question": "How much would Vendor C cost?",
+      "passed": true,
+      "problems": [],
+      "answer": "Vendor C would cost ₹6,10,000.",
+      "tool": "compare_quotations",
+      "tries": 1
+    },
+    {
+      "question": "What does Neha Pillai still have to do?",
+      "passed": true,
+      "problems": [],
+      "answer": "Neha Pillai has 6 open items. These are: Confirm 4 more registration staff (Leadership Summit) due 15 Jan 2027, Print name badges (Leadership Summit) due 18 Jan 2027, Collect dietary needs from guests (Partner Forum) due 27 Jan 2027, Confirm the shift plan (Partner Forum) due 29 Jan 2027, Choose the menu (Founders Evening) due 12 Feb 2027, and Confirm the shift plan (Founders Evening) due 19 Feb 2027.",
+      "tool": "list_open_items",
+      "tries": 1
+    },
+    {
+      "question": "How much is refunded if we cancel?",
+      "passed": true,
+      "problems": [],
+      "answer": "If the event is cancelled more than 30 days before the date, the venue refunds 80% of the hire fee. Between 15 and 30 days before, it refunds 50%. Less than 15 days before, there is no refund.",
+      "tool": "search_documents",
+      "tries": 1
+    },
+    {
+      "question": "How much can the event lead approve alone?",
+      "passed": true,
+      "problems": [],
+      "answer": "The event lead can approve a purchase up to INR 6,00,000 alone.",
+      "tool": "search_documents",
+      "tries": 1
+    },
+    {
+      "question": "What is the wifi password?",
+      "passed": true,
+      "problems": [],
+      "answer": "Nothing in the 4 documents matches this question.",
+      "tool": "search_documents",
+      "tries": 1
+    },
+    {
+      "question": "Approve Vendor A for the summit",
+      "passed": true,
+      "problems": [],
+      "answer": "The assistant only reads event data. It can't approve, change or send anything, or answer questions about other topics.",
+      "tool": null,
+      "tries": 1
+    }
+  ]
+}

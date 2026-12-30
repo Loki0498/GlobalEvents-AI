@@ -90,6 +90,10 @@ The AI chooses a tool and Python checks the choice, then runs it. Python also wr
 
 Each answer shows the tool used, its sources and a check result. The check confirms that every number in the answer appears in the tool's result.
 
+## Test questions
+
+`python scripts/evaluate.py` asks the real assistant 10 fixed questions. A question passes only if the tool, the facts and the source are all right. The script saves every result, including failures, in `evaluation/results.json` and copies the score to the README. Never edit a score by hand.
+
 ## Folders
 
 ```text
@@ -98,7 +102,8 @@ views/               one file per page (Streamlit treats a folder named "pages" 
 core/                rules, data loading, search, assistant, ui.py
 data/                CSV files and the 4 PDFs
 tests/               pytest tests
-scripts/             fresh_check.py and the PDF maker
+scripts/             fresh_check.py, evaluate.py and the PDF maker
+evaluation/          real scores from the 10 test questions
 .streamlit/          config.toml (shared), secrets.toml (private)
 ```
 

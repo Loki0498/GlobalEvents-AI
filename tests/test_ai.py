@@ -13,17 +13,19 @@ from core import ai
 @pytest.fixture
 def local_gemini(monkeypatch):
     class Handler(BaseHTTPRequestHandler):
-        status, text, request = 200, '{"found": true}', {}
+        status, text, request, calls, failures = 200, '{"found": true}', {}, 0, 0
 
         def do_POST(self):
             body = self.rfile.read(int(self.headers["Content-Length"]))
             Handler.request = {"path": self.path, "body": json.loads(body)}
+            Handler.calls += 1
+            status = 503 if self.calls <= self.failures else self.status
             reply = {"candidates": [{"content": {"role": "model", "parts": [{"text": self.text}]},
                                      "finishReason": "STOP"}]}
-            if self.status != 200:
-                reply = {"error": {"code": self.status, "message": "secret-key", "status": "X"}}
+            if status != 200:
+                reply = {"error": {"code": status, "message": "secret-key", "status": "X"}}
             data = json.dumps(reply).encode()
-            self.send_response(self.status)
+            self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
@@ -43,6 +45,7 @@ def local_gemini(monkeypatch):
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     monkeypatch.setattr(genai, "Client", client)
     monkeypatch.setattr(ai, "api_key", lambda: "secret-key")
+    monkeypatch.setattr(ai, "WAIT_BEFORE_RETRY", 0)
     yield Handler
     server.shutdown()
     server.server_close()
@@ -61,6 +64,19 @@ def test_bad_replies_become_one_safe_error(local_gemini, caplog, status, text):
     with pytest.raises(ai.AIUnavailable) as error:
         ai.ask_json("Be brief", "Why?", {"type": "object"})
     assert "secret-key" not in caplog.text + str(error.value)
+
+
+def test_one_server_error_is_retried(local_gemini):
+    local_gemini.failures = 1
+    assert ai.ask_json("Be brief", "Why?", {"type": "object"}) == {"found": True}
+    assert local_gemini.calls == 2
+
+
+def test_two_server_errors_stop(local_gemini):
+    local_gemini.failures = 5
+    with pytest.raises(ai.AIUnavailable):
+        ai.ask_json("Be brief", "Why?", {"type": "object"})
+    assert local_gemini.calls == 2
 
 
 def test_no_key_never_calls_gemini():

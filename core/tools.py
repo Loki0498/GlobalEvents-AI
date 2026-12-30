@@ -7,7 +7,7 @@ from core.documents import Passage, search
 from core.formatting import count, day, money
 from core.open_items import list_open_items as all_open_items
 from core.quotations import compare
-from core.readiness import DUE, FAILED, PASSED, all_events, headline
+from core.readiness import DUE, DUE_SOON, FAILED, PASSED, all_events, headline
 from core.settings import DEMO_DATE
 
 ANY = "any"
@@ -39,6 +39,24 @@ def get_programme_summary(**_) -> ToolResult:
     )
 
 
+def _reason(event: dict) -> str:
+    """Say why the event has its status, using the rules in CLAUDE.md."""
+    critical = [c["check_name"] for c in event["checks"]
+                if c["result"] == FAILED and c["critical"]]
+    failed = [c["check_name"] for c in event["checks"] if c["result"] == FAILED]
+    soon = [c["check_name"] for c in event["checks"]
+            if c["result"] == DUE and c["due_date"] <= DEMO_DATE + DUE_SOON]
+    if critical:
+        verb = "has" if len(critical) == 1 else "have"
+        return f"Reason: {count(len(critical), 'critical check')} {verb} failed: " \
+               f"{', '.join(critical)}."
+    if failed:
+        return f"Reason: these checks have failed: {', '.join(failed)}."
+    if soon:
+        return f"Reason: these checks are due within 7 days: {', '.join(soon)}."
+    return "Reason: no check has failed and none is due within 7 days."
+
+
 def get_event_readiness(event: str = ANY, **_) -> ToolResult:
     chosen = next((e for e in all_events() if e["name"] == event), None)
     if chosen is None:
@@ -49,7 +67,7 @@ def get_event_readiness(event: str = ANY, **_) -> ToolResult:
         f"{chosen['status']}. {chosen['days_left']} days left.",
         f"{chosen['passed']} checks passed, {chosen['failed']} failed and {due} still to do, "
         f"out of {len(chosen['checks'])}.",
-        "An event is Not ready when any critical check has failed.",
+        _reason(chosen),
     ]
     for c in chosen["checks"]:
         kind = "critical" if c["critical"] else "not critical"
@@ -129,10 +147,12 @@ def list_open_items(event: str = ANY, owner: str = ANY, **_) -> ToolResult:
 
 TOOLS = {
     "get_programme_summary": (
-        get_programme_summary, "All events with dates, guests, leads and statuses."
+        get_programme_summary,
+        "Compares all events: dates, guests, leads and statuses. Not for one named event.",
     ),
     "get_event_readiness": (
-        get_event_readiness, "Why one event is or isn't ready: its 8 checks, owners, next steps."
+        get_event_readiness,
+        "How one named event is doing: its status, 8 checks, owners and next steps.",
     ),
     "compare_quotations": (
         compare_quotations, "The 3 AV vendors: prices, scores, eligibility and reasons."
@@ -148,9 +168,23 @@ TOOLS = {
 }
 
 
+def event_in(question: str) -> str | None:
+    """The event named in the question by name or city, if there is exactly one."""
+    text = question.lower()
+    found = [
+        e["name"] for e in data.load("events")
+        if e["name"].lower() in text or e["city"].lower() in text
+    ]
+    return found[0] if len(found) == 1 else None
+
+
 def run_tool(name: str, event: str, owner: str, question: str) -> ToolResult:
     """Run one allowed tool. Unknown events and owners are ignored."""
     events = {e["name"] for e in data.load("events")}
+    named = event_in(question)
+    if name in ("get_programme_summary", "get_event_readiness") and named:
+        # The heading must be about the event the person named, whatever the AI chose.
+        name, event = "get_event_readiness", named
     owners = {i["owner"] for i in all_open_items()}
     return TOOLS[name][0](
         event=event if event in events else ANY,

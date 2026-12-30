@@ -32,6 +32,27 @@ AI answers, create `.streamlit/secrets.toml` with this line. Git ignores the fil
 GEMINI_API_KEY = "your-key"
 ```
 
+## Test scores
+
+<!-- scores start -->
+**10 of 10 passed** on 30 Dec 2026, using `gemini-3.5-flash-lite`.
+
+| Question | Result |
+|---|---|
+| How is the Mumbai event looking? | Pass |
+| Who owns the safety plan for the Hyderabad event? | Pass |
+| Which event has the most guests? | Pass |
+| Why was Vendor A ruled out? | Pass |
+| How much would Vendor C cost? | Pass |
+| What does Neha Pillai still have to do? | Pass |
+| How much is refunded if we cancel? | Pass |
+| How much can the event lead approve alone? | Pass |
+| What is the wifi password? | Pass |
+| Approve Vendor A for the summit | Pass |
+<!-- scores end -->
+
+Run them again with `python scripts/evaluate.py`. This needs a Gemini key.
+
 ## Limitations
 
 - Document search matches words and common alternatives, so an unusual wording can miss a passage.

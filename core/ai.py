@@ -2,11 +2,13 @@
 
 import json
 import logging
+import time
 
 import streamlit as st
 
 MODEL = "gemini-3.5-flash-lite"
-TIMEOUT_SECONDS = 20
+TIMEOUT_SECONDS = 15
+WAIT_BEFORE_RETRY = 1.5
 
 
 class AIUnavailable(Exception):
@@ -21,28 +23,34 @@ def api_key() -> str | None:
         return None
 
 
+def _call_gemini(key: str, instructions: str, prompt: str, schema: dict) -> str | None:
+    """Call Gemini. Try once more if Google's server has a short problem."""
+    from google import genai
+    from google.genai import errors, types
+
+    config = types.GenerateContentConfig(
+        system_instruction=instructions,
+        response_mime_type="application/json",
+        response_json_schema=schema,
+    )
+    options = types.HttpOptions(timeout=TIMEOUT_SECONDS * 1000)
+    with genai.Client(api_key=key, http_options=options) as client:
+        try:
+            reply = client.models.generate_content(model=MODEL, contents=prompt, config=config)
+        except errors.ServerError:
+            time.sleep(WAIT_BEFORE_RETRY)
+            reply = client.models.generate_content(model=MODEL, contents=prompt, config=config)
+        return reply.text
+
+
 def ask_json(instructions: str, prompt: str, schema: dict) -> dict:
     """Send one question to Gemini and return its reply as a dictionary."""
     key = api_key()
     if not key:
         raise AIUnavailable("No API key")
     try:
-        from google import genai
-        from google.genai import types
-
-        with genai.Client(
-            api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_SECONDS * 1000)
-        ) as client:
-            reply = client.models.generate_content(
-                model=MODEL,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=instructions,
-                    response_mime_type="application/json",
-                    response_json_schema=schema,
-                ),
-            )
-        result = json.loads(reply.text or "")
+        text = _call_gemini(key, instructions, prompt, schema)
+        result = json.loads(text or "")
     except Exception as error:
         # Log the kind of error only, so a key can never reach the log.
         logging.warning("Gemini did not answer: %s", type(error).__name__)

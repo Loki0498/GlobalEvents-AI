@@ -88,6 +88,27 @@ def test_ai_chooses_a_tool_then_explains_its_facts(script):
     assert "Submit the event permit form" in prompts[1]
 
 
+def test_heading_is_about_the_event_in_the_question(script):
+    script(choice("get_programme_summary"), {"answer": "Partner Forum is at risk."})
+    assert ask("HOW IS THE MUMBAI EVENT LOOKING?").tool.headline == "Partner Forum is at risk"
+
+
+def test_questions_about_two_events_keep_the_summary(script):
+    script(choice("get_programme_summary"), {"answer": "Hyderabad is ready."})
+    reply = ask("Is Mumbai or Hyderabad in better shape?")
+    assert reply.tool.tool == "get_programme_summary"
+
+
+@pytest.mark.parametrize(
+    "event, reason",
+    [("Leadership Summit", "2 critical checks have failed: AV vendor, Safety plan"),
+     ("Partner Forum", "due within 7 days: Permits"),
+     ("Founders Evening", "no check has failed")],
+)
+def test_python_gives_the_reason_for_each_status(event, reason):
+    assert any(reason in fact for fact in run_tool("get_event_readiness", event, "any", "").facts)
+
+
 @pytest.mark.parametrize("tool", ["none", "delete_everything", None])
 def test_only_the_5_tools_can_run(script, tool):
     script(choice(tool))
