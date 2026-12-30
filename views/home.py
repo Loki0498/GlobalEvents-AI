@@ -44,5 +44,10 @@ for position, (event, check) in enumerate(failed):
     )
 
 ui.section("See how it works")
-st.page_link("pages/event_readiness.py", label="Can the Bengaluru summit go ahead?")
-st.page_link("pages/quotations.py", label="Why not choose the cheapest quotation?")
+st.page_link("views/event_readiness.py", label="Can the Bengaluru summit go ahead?")
+st.page_link("views/quotations.py", label="Why not choose the cheapest quotation?")
+st.page_link(
+    "views/documents.py",
+    label="What do our documents say about backup power?",
+    query_params={"q": "What do our documents say about backup power?"},
+)

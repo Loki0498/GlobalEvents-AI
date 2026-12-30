@@ -13,7 +13,7 @@ APP = str(Path(__file__).resolve().parent.parent / "app.py")
 def open_page(name=None):
     app = AppTest.from_file(APP, default_timeout=30).run()
     if name:
-        app.switch_page(f"pages/{name}.py").run()
+        app.switch_page(f"views/{name}.py").run()
     assert not app.exception
     return app
 
@@ -28,12 +28,18 @@ def words(app):
     "name, title",
     [(None, "Leadership Summit is not ready"), ("event_readiness", "Leadership Summit is not ready"),
      ("quotations", "Vendor B is the best match at ₹5,35,000"),
+     ("documents", "Ask a question, see the source"),
      ("open_items", "2 items are overdue")],
 )
 def test_every_page_opens(name, title):
     app = open_page(name)
     assert app.title[0].value == title
     assert not [e for e in app.error if "went wrong" in e.value]
+
+
+def test_no_folder_is_named_pages():
+    """Streamlit shows raw file names in the menu if a "pages" folder exists."""
+    assert not (Path(APP).parent / "pages").exists()
 
 
 def test_home_shows_what_needs_attention():
@@ -76,6 +82,46 @@ def test_vendor_decision_is_checked_then_saved():
     app.text_area[0].input("It has backup power")
     app.button[0].click().run()
     assert "Vendor B approved by Lokesh" in app.success[0].value
+
+
+def ask(app, question):
+    app.text_input[0].input(question)
+    app.button[0].click().run()
+    assert not app.exception
+    return app
+
+
+def test_documents_show_the_answer_and_its_source(fake_gemini):
+    fake_gemini.reply = {
+        "found": True, "answer": "The advance must not be more than 40%.", "sources": [1],
+    }
+    app = open_page("documents")
+    text = words(ask(app, "How large can the advance payment be?"))
+    assert app.title[0].value == "Found in the Vendor policy"
+    assert "not be more than 40%" in text and "Vendor policy, page 2" in text
+    ask(app, "How large can the advance payment be?")
+    assert len(fake_gemini.prompts) == 1  # The saved answer is used again.
+
+
+def test_documents_work_without_a_key():
+    app = ask(open_page("documents"), "What is the hire fee?")
+    assert "AI answers are switched off" in words(app)
+    assert "Venue agreement, page 1" in words(app)
+
+
+def test_documents_say_when_nothing_is_found():
+    app = open_page("documents")
+    example = next(b for b in app.button if "wifi" in b.label)
+    example.click().run()
+    assert app.title[0].value == "Not found in the documents"
+
+
+def test_ai_answers_are_limited_for_each_visitor(fake_gemini):
+    app = open_page("documents")
+    app.session_state["ai_answers_used"] = 20
+    ask(app, "What is the hire fee?")
+    assert fake_gemini.prompts == []
+    assert "Venue agreement, page 1" in words(app)
 
 
 def test_open_items_can_be_filtered_by_owner():

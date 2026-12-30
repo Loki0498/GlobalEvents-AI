@@ -10,8 +10,9 @@ All people, companies, events and prices are fictional. The app treats 11 Jan 20
 - **Event readiness:** 8 checks per event, with a clear Ready, At risk or Not ready result
 - **Quotations:** three vendors compared by fixed rules, then a decision made by a person
 - **Open items:** unfinished work with owners and due dates
+- **Documents:** answers from 4 fictional PDFs, with the file, page and passage
 
-Document search and the AI assistant are not built yet.
+The AI assistant is not built yet.
 
 ## Run it on Windows
 
@@ -23,8 +24,19 @@ python -m pytest
 python -m streamlit run app.py
 ```
 
+## Add a Gemini key (optional)
+
+The app works without a key and shows matching passages instead of written answers. To turn on
+AI answers, create `.streamlit/secrets.toml` with this line. Git ignores the file.
+
+```toml
+GEMINI_API_KEY = "your-key"
+```
+
 ## Limitations
 
+- Document search matches words and common alternatives, so an unusual wording can miss a passage.
+- The answer check covers numbers and sources, not every word of an answer.
 - Decisions last only for the current browser session.
 - There is no login and no real data.
 

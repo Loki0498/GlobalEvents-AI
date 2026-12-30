@@ -1,5 +1,6 @@
 """Shared pieces of the design, so every page looks the same."""
 
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -40,6 +41,11 @@ def page_header(context: str, answer: str, summary: str, status: str | None = No
     st.markdown(summary)
 
 
+def plain(text: str) -> str:
+    """Show text exactly as written, without treating symbols as formatting."""
+    return re.sub(r"([\\`*_\[\]<>$#|~:])", r"\\\1", text)
+
+
 def section(title: str) -> None:
     st.space("small")
     st.header(title, anchor=False)
@@ -69,3 +75,9 @@ def table(headings: list[str], rows: list[list[str]], numbers: tuple[int, ...] =
     ]
     lines += ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows]
     st.markdown("\n".join(lines))
+
+
+def source_card(title: str, page: int, heading: str, passage: str) -> None:
+    """Where an answer comes from: the document, page and exact passage."""
+    with st.container(border=True):
+        st.markdown(f"**{title}, page {page}**  \n:gray[{heading}]  \n{plain(passage)}")

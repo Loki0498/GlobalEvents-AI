@@ -72,6 +72,10 @@ Four fictional PDFs, made with reportlab: venue agreement, AV requirements, vend
 
 Every answer must show its source. If no passage is relevant enough, the app says so and does not call Gemini. With no API key, it still shows the matching passages.
 
+Python finds the passages by matching words, with no AI. Gemini writes the answer. Python then checks that every source is real and every number appears in the sources. If a check fails, the answer is not shown.
+
+Each visitor gets up to 20 AI answers, to protect the free quota.
+
 ## The 5 assistant tools
 
 All are read-only:
@@ -88,7 +92,7 @@ Each answer shows the tool used, its sources and a check result. The check confi
 
 ```text
 app.py               starts the app and the navigation
-pages/               one file per page
+views/               one file per page (Streamlit treats a folder named "pages" differently)
 core/                rules, data loading, search, assistant, ui.py
 data/                CSV files and the 4 PDFs
 tests/               pytest tests
@@ -102,7 +106,8 @@ scripts/             fresh_check.py and the PDF maker
 
 - Decisions and edits last only for the current browser session.
 - There is no login, and no real vendor or guest data.
-- Search covers only the four supplied PDFs.
+- Search covers only the four supplied PDFs. It matches words and common alternatives, so an unusual wording can miss a passage.
+- The answer check covers numbers and sources, not every word of an answer.
 
 ## Not in scope today
 

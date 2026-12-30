@@ -14,16 +14,17 @@ ui.apply_style()
 
 page = st.navigation(
     [
-        st.Page("pages/home.py", title="Home", default=True),
-        st.Page("pages/event_readiness.py", title="Event readiness"),
-        st.Page("pages/quotations.py", title="Quotations"),
-        st.Page("pages/open_items.py", title="Open items"),
+        st.Page("views/home.py", title="Home", default=True),
+        st.Page("views/event_readiness.py", title="Event readiness"),
+        st.Page("views/quotations.py", title="Quotations"),
+        st.Page("views/documents.py", title="Documents"),
+        st.Page("views/open_items.py", title="Open items"),
     ]
 )
 
 with st.sidebar:
     st.markdown(f":gray[Demo date: {day(DEMO_DATE)}]")
-    st.markdown(":gray[All people, companies, events and prices are fictional.]")
+    st.markdown(":gray[All people, companies, events, prices and documents are fictional.]")
 
 try:
     page.run()

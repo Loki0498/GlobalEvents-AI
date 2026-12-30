@@ -11,11 +11,12 @@
   font-size: 1rem;
 }
 
-/* Links to other pages: teal, normal text size, in line with the text above. */
+/* Links and example questions: teal, normal text size, in line with the text above. */
 [data-testid="stMain"] [data-testid="stPageLink"] a {
   padding-left: 0;
 }
-[data-testid="stMain"] [data-testid="stPageLink"] p {
+[data-testid="stMain"] [data-testid="stPageLink"] p,
+[data-testid="stMain"] [data-testid="stBaseButton-tertiary"] p {
   color: light-dark(#0f766e, #5eead4);
   font-size: 1rem;
   font-weight: 600;
