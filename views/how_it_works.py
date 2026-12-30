@@ -10,14 +10,13 @@ ui.page_header(
     "How it works",
     "Rules decide, AI explains",
     "Python works out every status and score. The AI only puts the result into words, and "
-    "Python checks those words before you see them.",
+    "Python checks its numbers and sources before you see them.",
 )
 
 ui.section("What happens when you ask a question")
 st.markdown(
     "1. **The AI picks a tool.** It has 5, and all of them can only read data.\n"
-    "2. **Python runs the tool** and writes the heading, so the main answer never depends on "
-    "the AI.\n"
+    "2. **Python runs the tool** and writes the heading from the facts, not from the AI.\n"
     "3. **The AI writes a short explanation**, using only what the tool returned.\n"
     "4. **Python checks it.** Every number must be in the facts, and every source must be real."
 )

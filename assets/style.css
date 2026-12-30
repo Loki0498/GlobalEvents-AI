@@ -32,7 +32,7 @@
   margin: 0.25rem 0;
 }
 
-/* Tables: full width, lines between rows only, and last column never wraps. */
+/* Tables: full width, lines between rows only, and dates at the end never wrap. */
 [data-testid="stMain"] table {
   width: 100%;
 }
@@ -42,6 +42,8 @@
 }
 [data-testid="stMain"] :is(th, td):last-child {
   padding-right: 0;
+}
+[data-testid="stMain"] :is(th, td):nth-child(n + 3):last-child {
   white-space: nowrap;
 }
 @media (max-width: 640px) {
