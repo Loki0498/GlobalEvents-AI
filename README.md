@@ -70,6 +70,8 @@ Wrong or missing answers:
 - How far can people walk to an exit in a big tent with several exits?
 <!-- guide scores end -->
 
+![Safety guides page: an answer about space between rows of seats, with the passage and page it came from](screenshots/guides.png)
+
 Guides: Fire safety risk assessment, [large places of assembly](https://www.gov.uk/government/publications/fire-safety-risk-assessment-large-places-of-assembly) and [open air events and venues](https://www.gov.uk/government/publications/fire-safety-risk-assessment-open-air-events-and-venues). Crown copyright, reused under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
 ## Test scores
