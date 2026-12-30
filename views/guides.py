@@ -9,7 +9,7 @@ EXAMPLES = [
     "How much space is needed between rows of chairs?",
     "How much floor space does each standing guest need?",
     "Should a disabled guest wait alone in a refuge?",
-    "How far can people walk to an exit in a marquee?",
+    "How wide should the way out be if a guest uses a wheelchair?",
 ]
 
 
